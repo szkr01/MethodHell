@@ -1,0 +1,18 @@
+// stdout: "(false, false, true, false)\nfalse\ntrue\ntrue\ntrue\nyes\nonly on true\nsecond\n(1, 2)\n"
+// 即時評価の論理演算と短絡評価の違い。
+Hell.values(
+    Hell.values(true.not(), true.and(false), true.or(false), true.xor(true)).print(),
+    false.andThen(() => Hell.panic("not evaluated")).print(),
+    true.orElse(() => Hell.panic("not evaluated")).print(),
+    true.andThen(() => true).print(),
+    false.orElse(() => true).print(),
+    true.ifElse(() => "yes", () => "no").print(),
+    true.then(() => "only on true".print()),
+    false.then(() => Hell.panic("not evaluated")),
+    false.select("first", "second").print(), // 両引数を即時評価
+    Hell.cell(0).let(c =>
+        true.select(c.set(1).get(), c.set(2).get()).let(chosen =>
+            Hell.values(chosen, c.get()).print()
+        )
+    )
+)

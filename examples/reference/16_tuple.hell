@@ -1,0 +1,13 @@
+// stdout: "(1, two, true)\n3\ntwo\ntrue\ntrue\n(1,)\n()\n"
+// 異種型の不変タプル。at の位置は整数リテラル。
+Hell.values(1, "two", true).let(t =>
+    Hell.values(
+        t.print(),
+        t.len().print(),
+        t.at(1).print(),
+        t.eq(Hell.values(1, "two", true)).print(),
+        t.ne(Hell.values(2, "two", true)).print(),
+        Hell.values(1).print(),
+        Hell.values().print(),
+    )
+)

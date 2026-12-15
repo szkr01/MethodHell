@@ -1,0 +1,29 @@
+// stdout: "[2, 4, 6]\n[1, 2]\n[[3, 4]]\n[5, 6]\n[1, 2, 3, 4]\n"
+// 新規の戻り値は結果配置先に生成される。既存の短寿命値は copy が必要。
+Hell.module()
+    .function("double", ["Array<Int>"], "Array<Int>", a => a.map(x => x.mul(2)))
+    .function("append", ["Array<Array<Int>>", "Array<Int>"], "Unit", (parent, child) =>
+        parent.push(child.copy()).let(_ => Hell.unit())
+    )
+    .recursiveFunction("build", ["Int"], "Array<Int>", n =>
+        n.eq(0).ifElse(
+            () => Hell.empty("Int"),
+            // 再帰の動的な戻り値は copy で配置先を明示する。
+            () => Hell.local().build(n.sub(1)).copy().push(n)
+        )
+    )
+    .run(() =>
+        Hell.values(
+            Hell.value([1, 2, 3]).let(a => Hell.local().double(a)).print(),
+            Hell.value([1, 2]).let(a => a.copy()).print(),
+            Hell.empty("Array<Int>").let(parent =>
+                Hell.value([3, 4]).let(child =>
+                    Hell.local().append(parent, child)
+                ).let(_ => parent.print())
+            ),
+            Hell.cell(Hell.empty("Int")).let(c =>
+                Hell.let(() => c.set([5, 6]).get().len()).let(_ => c.get().print())
+            ),
+            Hell.local().build(4).print(),
+        )
+    )

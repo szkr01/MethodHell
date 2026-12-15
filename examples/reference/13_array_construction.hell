@@ -1,0 +1,13 @@
+// stdout: "[1, 2, 3]\n[]\n[7, 7, 7]\n[0, 1, 4, 9, 16]\n[2, 3, 4]\n[]\n[[1, 2], [3]]\n9\n0\n"
+// 配列は同じ型の要素を持つ。range は終点を含まない。
+Hell.values(
+    [1, 2, 3].print(),
+    Hell.empty("Int").print(),
+    Hell.array(3, 7).print(),
+    Hell.generate(5, i => i.mul(i)).print(),
+    Hell.range(2, 5).print(),
+    Hell.range(5, 2).print(),
+    Hell.empty("Array<Int>").push([1, 2]).push([3]).print(),
+    Hell.array(2, Hell.cell(0)).let(a => a.at(0).set(9).let(_ => a.at(1).get().print())),
+    Hell.generate(2, _ => Hell.cell(0)).let(a => a.at(0).set(9).let(_ => a.at(1).get().print())),
+)

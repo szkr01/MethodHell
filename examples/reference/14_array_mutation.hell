@@ -1,0 +1,18 @@
+// stdout: "(3, true, false)\n(10, Some(20), None)\n[10, 99, 20]\ntrue\n[99, 20]\nSome(20)\n[10, 99]\n[]\ntrue\nNone\n"
+// Array の更新メソッドは同じハンドルを返す。
+Hell.empty("Int").let(a =>
+    a.reserve(8).push(30).push(10).push(20).let(alias =>
+        Hell.values(
+            Hell.values(a.len(), a.capacity().ge(8), a.isEmpty()).print(),
+            Hell.values(a.at(1), a.get(2), a.get(10)).print(),
+            a.swap(0, 1).set(1, 99).print(),
+            alias.eq(a).print(),
+            a.slice(1, 3).print(),
+            a.pop().print(),
+            a.print(),
+            a.clear().print(),
+            a.isEmpty().print(),
+            a.pop().print(),
+        )
+    )
+)

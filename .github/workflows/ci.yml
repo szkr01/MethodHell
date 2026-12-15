@@ -24,3 +24,4 @@ jobs:
           mkdir -p build
           g++ -std=c++20 -O2 -Wall -Wextra src/main.cpp src/parser.cpp src/compiler.cpp -o build/hellc.exe
           python tests/test.py build/hellc.exe
+          python tests/test_examples.py build/hellc.exe

@@ -1,0 +1,9 @@
+// stdout: "(4, 3.5, 5, 2.5, 6.5)\n(1.5, 1.5, true, true, true, true)\n(1, 2, -0, 0)\n(NaN, Infinity, -Infinity, -0)\n(false, true, NaN)\n"
+// Float は IEEE 754 binary64。整数との暗黙変換はない。
+Hell.values(
+    Hell.values(1.5.add(2.5), 5.0.sub(1.5), 2.0.mul(2.5), 5.0.div(2.0), 5.0.sub(-1.5)).print(),
+    Hell.values(-1.5.neg(), -1.5.abs(), 2.0.lt(3.0), 2.0.le(2.0), 3.0.gt(2.0), 3.0.ge(3.0)).print(),
+    Hell.values(1.0.min(2.0), 1.0.max(2.0), 0.0.min(-0.0), -0.0.max(0.0)).print(),
+    Hell.values(0.0.div(0.0), 1.0.div(0.0), -1.0.div(0.0), -0.0).print(),
+    0.0.div(0.0).let(nan => Hell.values(nan.eq(nan), nan.ne(nan), nan.min(1.0)).print()),
+)

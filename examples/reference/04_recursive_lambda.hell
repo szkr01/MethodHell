@@ -1,0 +1,11 @@
+// stdout: "(120, 3628800)\n"
+// 第一引数 self は自分自身への静的参照。
+// 引数型と戻り値型を明示し、再帰中は変更しない。
+Hell.value((self, n) =>
+    n.le(1).ifElse(
+        () => 1,
+        () => n.mul(self.call(n.sub(1)))
+    )
+).recursive(["Int"], "Int").let(factorial =>
+    Hell.values(factorial.call(5), factorial.call(10)).print()
+)

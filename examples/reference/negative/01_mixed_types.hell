@@ -1,0 +1,3 @@
+// error: compile
+// Int と Bool の暗黙変換はない。
+1.add(true)

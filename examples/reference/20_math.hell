@@ -1,0 +1,15 @@
+// stdout: "6\n36\n6\n24\n3\n0\n1\n1\n0\ntrue\nfalse\n"
+// 名前空間は静的。Hell.import("math") 自体を変数に束縛しない。
+Hell.values(
+    Hell.import("math").gcd(48, 18).print(),
+    Hell.import("math").lcm(12, 18).print(),
+    Hell.import("math").gcd(48.as("UInt"), 18).print(),
+    Hell.import("math").powMod(2, 10, 1000).print(),
+    Hell.import("math").sqrt(9.0).print(),
+    Hell.import("math").sin(0.0).print(),
+    Hell.import("math").cos(0.0).print(),
+    Hell.import("math").exp(0.0).print(),
+    Hell.import("math").log(1.0).print(),
+    Hell.import("math").isNaN(0.0.div(0.0)).print(),
+    Hell.import("math").isFinite(1.0.div(0.0)).print(),
+)

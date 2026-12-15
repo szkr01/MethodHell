@@ -1,0 +1,22 @@
+// stdout: "7\n(9, message)\n5\n9\ntrue\n()\n21\n"
+// 型文字列で組み込み複合型・静的関数型を明示する。
+// Tuple<> は Unit、空の引数リスト [] は引数なしを表す。
+Hell.module()
+    .function("fallback", ["Option<Int>", "Int"], "Int", (o, x) => o.unwrapOr(x))
+    .function("makePair", ["Int", "String"], "Tuple<Int, String>", (n, s) => Hell.values(n, s))
+    .function("getOk", ["Result<Int, String>"], "Int", r => r.unwrap())
+    .function("increment", ["Cell<Int>"], "Int", c => c.set(c.get().add(1)).get())
+    .function("nested", ["Array<Array<Int>>"], "Bool", a => a.at(0).isEmpty())
+    .function("nothing", [], "Tuple<>", () => Hell.unit())
+    .function("evaluate", ["Fn()->Int"], "Int", f => f.call())
+    .run(() =>
+        Hell.values(
+            Hell.local().fallback(Hell.none("Int"), 7).print(),
+            Hell.local().makePair(9, "message").print(),
+            Hell.local().getOk(Hell.ok("String", 5)).print(),
+            Hell.local().increment(Hell.cell(8)).print(),
+            Hell.local().nested([Hell.empty("Int")]).print(),
+            Hell.local().nothing().print(),
+            Hell.local().evaluate(() => 21).print(),
+        )
+    )

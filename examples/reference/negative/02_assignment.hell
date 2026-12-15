@@ -1,0 +1,3 @@
+// error: compile
+// 演算子・代入文はない。
+Hell.value(1).let(x => x = 2)

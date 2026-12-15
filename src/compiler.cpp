@@ -599,7 +599,7 @@ Value Compiler::eval(Context& c,const E& e,Region d,int expected){
     switch(e->kind){
         case Kind::Id:if(e->text=="Hell")return ns("Hell");if(auto it=c.env.find(e->text);it!=c.env.end())v=it->second;else err(e->loc,"unknown identifier "+e->text);break;
         case Kind::Integer:v=integer(c,e,expected);break;
-        case Kind::Float:v=raw(FLOAT,e->text);break;
+        case Kind::Float:v=raw(FLOAT,"("+e->text+")");break;
         case Kind::String:v=raw(STR,sl(e->text),{0});break;
         case Kind::Boolean:v=raw(BOOL,e->text);break;
         case Kind::Lambda:return closure(c,e);

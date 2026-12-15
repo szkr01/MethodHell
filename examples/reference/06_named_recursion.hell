@@ -1,0 +1,23 @@
+// stdout: "(true, true, 120)\n"
+// 相互再帰の場合は循環に属するすべての宣言に recursive を付ける。
+Hell.module()
+    .recursiveFunction("even", ["Int"], "Bool", n =>
+        n.eq(0).ifElse(() => true, () => Hell.local().odd(n.sub(1)))
+    )
+    .recursiveFunction("odd", ["Int"], "Bool", n =>
+        n.eq(0).ifElse(() => false, () => Hell.local().even(n.sub(1)))
+    )
+    .record("Number", [["n", "Int"]])
+    .recursiveMethod("Number", "factorial", [], "Int", self =>
+        self.n().le(1).ifElse(
+            () => 1,
+            () => self.n().mul(self.with("n", self.n().sub(1)).factorial())
+        )
+    )
+    .run(() =>
+        Hell.values(
+            Hell.local().even(10),
+            Hell.local().odd(9),
+            Hell.new("Number", 5).factorial(),
+        ).print()
+    )

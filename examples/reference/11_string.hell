@@ -1,0 +1,15 @@
+// stdout: "(3, 227, [227, 129, 130])\nbcd!\n[a, , b, ]\n[a, b, c]\n12\n[1, -2, 3]\n(Some(42), None, Some(2.5), Some(170141183460469231731687303715884105727), None)\n(true, true, true, true, true)\n42 apples\nno extra newline\n"
+// String は UTF-8 の文字数ではなくバイト数で操作する。
+Hell.values(
+    Hell.values("あ".len(), "あ".at(0), "あ".bytes()).print(),
+    "abcdef".slice(1, 4).concat("!").print(),
+    "a,,b,".split(",").print(),
+    "  a\tb\nc ".tokens().print(),
+    " +0012 ".int().print(),
+    "1 -2 +3".ints().print(),
+    Hell.values(" 42 ".parse("Int"), "-1".parse("UInt"), "2.5".parse("Float"),
+        "170141183460469231731687303715884105727".parse("Int128"), "wrong".parse("Int")).print(),
+    Hell.values("a".lt("b"), "a".le("a"), "b".gt("a"), "b".ge("b"), "abc".eq("abc")).print(),
+    42.toString().concat(" apples").print(),
+    "no ".write().let(_ => "extra newline".stdout()),
+)

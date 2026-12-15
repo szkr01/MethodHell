@@ -1,0 +1,11 @@
+// stdout: "(42, -7, 0, -1.5, true, true, true, false, Method Hell, あ, [97, 0, 98], [240, 159, 152, 128], [97, 9, 10, 13, 92, 34], (), (), (1,), 3, 12)\n"
+// リテラル、コメント、括弧、チェーン、末尾セミコロン。
+/* Hell.value は値をそのまま返す。 */
+Hell.values(
+    42, -7, 0, -1.5, 2e3.eq(2000.0), 1.25E-2.eq(0.0125),
+    true, false, "Method Hell", "\u3042",
+    "a\0b".bytes(), "\uD83D\uDE00".bytes(),
+    "a\t\n\r\\\"".bytes(),
+    Hell.unit(), Hell.values(), Hell.values(1),
+    (1).add(2), Hell.value(3).mul(4),
+).print();

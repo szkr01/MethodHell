@@ -1,0 +1,8 @@
+// 公開ライブラリモジュールには run を書かない。
+Hell.module()
+    .record("Rectangle", [["width", "Int"], ["height", "Int"]])
+    .method("Rectangle", "area", [], "Int", self => self.width().mul(self.height()))
+    .function("square", ["Int"], "Rectangle", side => Hell.new("Rectangle", side, side))
+    .function("privateHelper", ["Int"], "Int", x => x.mul(x))
+    .export("Rectangle")
+    .export("square")

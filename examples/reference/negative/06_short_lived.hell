@@ -1,0 +1,3 @@
+// error: compile
+// let の子領域から既存の Array は返せない。a.copy() を使う。
+Hell.value([1, 2]).let(a => a).print()

@@ -1,0 +1,4 @@
+// 型文字列だけから参照されるモジュール。
+Hell.module()
+    .record("Length", [["value", "Int"]])
+    .export("Length")

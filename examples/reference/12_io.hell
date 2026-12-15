@@ -1,0 +1,10 @@
+// stdout: "30\n10,20\n0\n"
+// stdin: "10 20\n"
+// stdin は EOF まで読む。print/stdout は LF 付き、write は改行なし。
+Hell.stdin().ints().let(input =>
+    Hell.values(
+        input.at(0).add(input.at(1)).print(),
+        input.join(",").write().let(_ => "".stdout()),
+        Hell.stdin().len().print(), // 既に EOF
+    )
+)

@@ -1,0 +1,3 @@
+// error: runtime
+// 列挙中の長さ変更は禁止。
+Hell.value([1,2]).let(a => a.forEach(x => a.push(x)))

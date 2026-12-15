@@ -1,0 +1,3 @@
+// error: compile
+// 名前空間は実行時の値ではない。
+Hell.import("math").let(m => m.gcd(1, 2))
