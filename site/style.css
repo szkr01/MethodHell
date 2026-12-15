@@ -38,7 +38,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 ::-webkit-scrollbar-thumb:hover{background:var(--thumb-hover)}
 .sidebar{width:var(--sidebar-width);flex-shrink:0;display:flex;flex-direction:column;background:var(--sidebar);border-right:.5px solid var(--l2);height:100dvh;position:relative;z-index:4}
 .brand{color:var(--text);display:flex;align-items:center;gap:10px;padding:16px 16px 12px;line-height:19px;font-size:15px;font-weight:650;white-space:nowrap;text-decoration:none}
-.brand-mark{display:block;flex:none;width:36px;height:32px;object-fit:contain;border-radius:4px}
+.brand-mark{display:block;flex:none;width:36px;height:32px;object-fit:contain}
 .brand small{display:block;font-size:11px;font-weight:400;color:var(--tertiary);line-height:16px}
 .nav-scroll{flex:1;overflow:auto;padding:4px 10px 20px;overscroll-behavior:contain}
 .nav-group{padding:6px 0}

@@ -96,3 +96,5 @@
 #### Verification
 - `python scripts/build_site.py`, `node --check site/app.mjs`, and `node tests/test_site.mjs` passed (15 reference chapters, 24 reference programs, 5 runtime errors, 6 contest samples, 2 invalid programs, 20 completion checks, cache-key and completion-menu checks).
 
+#### Fixed
+- Limit the supplied Method.Hell wordmark to README. Restore the previous reference-site navigation icon and favicon, and remove the README artwork from the Pages build.
