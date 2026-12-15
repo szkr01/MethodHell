@@ -1,0 +1,24 @@
+Hell.stdin().ints().let(input =>
+    input.at(0).let(n =>
+        input.at(1).let(k =>
+            input.slice(2, n.add(2)).let(a =>
+                Hell.import("collections").sorted(a).let(b =>
+                    Hell.range(0, n).fold(
+                        Hell.values(n, 0),
+                        (span, i) =>
+                            a.at(i).ne(b.at(i)).ifElse(
+                                () => Hell.values(
+                                    span.at(0).min(i),
+                                    i.add(1)
+                                ),
+                                () => span
+                            )
+                    ).let(span =>
+                        span.at(1).sub(span.at(0)).le(k)
+                            .select("Yes", "No")
+                    )
+                )
+            )
+        )
+    )
+).stdout()

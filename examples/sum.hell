@@ -1,0 +1,3 @@
+Hell.stdin().ints().let(input =>
+    input.at(0).add(input.at(1)).print()
+)
