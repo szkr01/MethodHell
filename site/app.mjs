@@ -113,7 +113,7 @@ function bindSplitter(handle, container, kind) {
         container.style.setProperty('--split-first',value+'fr');
         container.style.setProperty('--split-second',(1-value)+'fr');
         handle.setAttribute('aria-orientation',axis()==='horizontal'?'vertical':'horizontal');
-        handle.setAttribute('aria-valuenow',Math.round(value*100));
+        handle.setAttribute('aria-valuenow',Math.round(value*100));main._positionCompletion?.();
     }
     handle.onpointerdown=e=>{
         if(e.button!==0)return;
@@ -134,22 +134,54 @@ function bindSplitter(handle, container, kind) {
     return update;
 }
 function showPlayground(){
-    stopWorker();draft??=defaultDraft();
+    stopWorker();draft??=defaultDraft();main._positionCompletion=null;
     const options=[['言語の実例',x=>x.kind==='example'],['競技プログラミング',x=>x.kind==='contest'],['実行時エラー例',x=>x.kind==='runtime'],['静的エラー例（ネイティブで検証）',x=>x.kind==='compile']].map(([name,f])=>'<optgroup label="'+name+'">'+data.examples.filter(f).map(x=>'<option value="'+attr(x.id)+'"'+(x.id===selected?' selected':'')+'>'+escape(x.title)+'</option>').join('')+'</optgroup>').join('');
     main.innerHTML='<section class="playground" aria-label="Playground">'+
         '<div class="playground-toolbar"><select id="example-select" aria-label="サンプルを選択"><option value=""'+(!selected?' selected':'')+'>カスタムコード</option>'+options+'</select><button id="run" class="button primary">▶ 実行 <span class="shortcut">Ctrl Enter</span></button><button id="stop" class="button outline" disabled>■ 停止</button><div class="toolbar-spacer"></div><button class="button compact outline" id="reset">リセット</button><button class="button compact outline" id="copy-source">コピー</button><button class="button compact outline" id="download">.hell を保存</button></div>'+
-        '<div class="workbench"><div class="editor-pane"><div class="pane-head"><strong class="filename">main.hell</strong><span>Method Hell</span></div><div class="editor"><pre class="gutter" id="line-numbers" aria-hidden="true"><span></span></pre><div class="code-stack"><pre id="highlight" aria-hidden="true"><span></span></pre><textarea id="source" aria-label="Method Hell ソースコード" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea></div></div><div class="panel-footer"><span id="code-size"></span><button id="accept-completion" class="button compact" hidden>Tab で補完 · Esc で取消</button><span>UTF-8 · LF</span></div></div>'+
-        '<div id="workspace-split" class="resize-handle" role="separator" tabindex="0" aria-label="エディタと入出力の境界" aria-valuemin="15" aria-valuemax="85"></div><div class="console-pane"><div class="pane-head"><strong>入出力</strong><span id="status" class="status"><span class="status-dot"></span><span>待機中</span></span></div><div class="console-body"><div class="stdin-section"><div class="console-label"><span>標準入力</span><button id="clear-input" class="button compact">クリア</button></div><textarea id="stdin" aria-label="標準入力" spellcheck="false" placeholder="入力データを記述…"></textarea></div><div id="io-split" class="resize-handle" role="separator" tabindex="0" aria-label="標準入力と標準出力の境界" aria-valuemin="15" aria-valuemax="85"></div><div class="console-output"><div class="console-label"><span>標準出力 / エラー</span><button id="copy-output" class="button compact">コピー</button></div><pre id="output" class="empty" aria-live="polite">実行すると結果が表示されます。</pre></div></div><div class="panel-footer"><span id="elapsed">—</span><span>ブラウザ実行系</span></div></div></div></section>';
+        '<div class="workbench"><div class="editor-pane"><div class="pane-head"><strong class="filename">main.hell</strong><span>Method Hell</span></div><div class="editor"><pre class="gutter" id="line-numbers" aria-hidden="true"><span></span></pre><div class="code-stack"><pre id="highlight" aria-hidden="true"><span></span></pre><textarea id="source" aria-label="Method Hell ソースコード" aria-autocomplete="both" aria-controls="completion-list" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea></div></div><div class="panel-footer"><span id="code-size"></span><span>UTF-8 · LF</span></div></div>'+
+        '<div id="workspace-split" class="resize-handle" role="separator" tabindex="0" aria-label="エディタと入出力の境界" aria-valuemin="15" aria-valuemax="85"></div><div class="console-pane"><div class="pane-head"><strong>入出力</strong><span id="status" class="status"><span class="status-dot"></span><span>待機中</span></span></div><div class="console-body"><div class="stdin-section"><div class="console-label"><span>標準入力</span><button id="clear-input" class="button compact">クリア</button></div><textarea id="stdin" aria-label="標準入力" spellcheck="false" placeholder="入力データを記述…"></textarea></div><div id="io-split" class="resize-handle" role="separator" tabindex="0" aria-label="標準入力と標準出力の境界" aria-valuemin="15" aria-valuemax="85"></div><div class="console-output"><div class="console-label"><span>標準出力 / エラー</span><button id="copy-output" class="button compact">コピー</button></div><pre id="output" class="empty" aria-live="polite">実行すると結果が表示されます。</pre></div></div><div class="panel-footer"><span id="elapsed">—</span><span>ブラウザ実行系</span></div></div></div><div id="completion-popup" hidden><div id="completion-list" role="listbox" aria-label="補完候補"></div><div class="completion-keys"><span>↑ ↓ 選択</span><span>Tab / Enter 確定</span><span>Esc 閉じる</span></div></div></section>';
     const source=$('#source'),input=$('#stdin'),numbers=$('#line-numbers>span'),pre=$('#highlight>span'),output=$('#output'),runBtn=$('#run'),stopBtn=$('#stop'),status=$('#status');source.value=draft.source;input.value=draft.input;
     main._resizePlayground=bindSplitter($('#workspace-split'),$('.workbench'),'workspace');bindSplitter($('#io-split'),$('.console-body'),'io');
-    const acceptButton=$('#accept-completion');let suggestions=[],choice=0,composing=false,dismissed=null,lastPosition=-1;
-    function syncScroll(){pre.style.transform='translate('+(-source.scrollLeft)+'px,'+(-source.scrollTop)+'px)';numbers.style.transform='translateY('+(-source.scrollTop)+'px)';}
+    const popup=$('#completion-popup'),list=$('#completion-list');
+    let suggestions=[],choice=0,composing=false,dismissed=null,lastPosition=-1;
+    function placePopup(){
+        const ghost=pre.querySelector('.completion-ghost');
+        if(!ghost){popup.hidden=true;return;}
+        const caret=ghost.getBoundingClientRect(),bounds=source.getBoundingClientRect();
+        if(caret.left<bounds.left||caret.left>=bounds.left+source.clientWidth||caret.bottom<bounds.top||caret.top>=bounds.top+source.clientHeight){popup.hidden=true;return;}
+        const prefix=/[A-Za-z_]\w*$/.exec(source.value.slice(0,source.selectionStart))?.[0]||'';
+        const previous=ghost.previousSibling, text=previous?.nodeType===1?previous.lastChild:previous;
+        let anchor=caret.left;
+        if(prefix&&text?.nodeType===3&&text.textContent.endsWith(prefix)){
+            const range=document.createRange();range.setStart(text,text.length-prefix.length);range.setEnd(text,text.length);anchor=range.getBoundingClientRect().left;
+        }
+        popup.hidden=false;
+        const below=innerHeight-caret.bottom-8,above=caret.top-8;
+        const maxHeight=Math.max(64,Math.min(264,Math.max(below,above)));
+        popup.style.maxHeight=maxHeight+'px';
+        const width=popup.offsetWidth,height=popup.offsetHeight;
+        popup.style.left=Math.max(8,Math.min(Math.max(bounds.left,anchor),innerWidth-width-8))+'px';
+        popup.style.top=(below>=height||below>=above?caret.bottom+3:caret.top-height-3)+'px';
+    }
+    main._positionCompletion=placePopup;
+    function syncScroll(){pre.style.transform='translate('+(-source.scrollLeft)+'px,'+(-source.scrollTop)+'px)';numbers.style.transform='translateY('+(-source.scrollTop)+'px)';placePopup();}
     function render() {
         const c=suggestions[choice],pos=source.selectionStart;
         pre.innerHTML=(c?highlight(source.value.slice(0,pos))+'<span class="completion-ghost">'+escape(c.suffix)+'</span>'+highlight(source.value.slice(pos)):highlight(source.value))+'\n';
-        acceptButton.hidden=!c;
-        acceptButton.textContent=c?'Tab で補完'+(suggestions.length>1?' · '+(choice+1)+'/'+suggestions.length+' (Alt ↑↓)':'')+' · Esc で取消':'';
+        if(c){
+            const previousScroll=list.scrollTop;
+            list.innerHTML=suggestions.map((item,index)=>'<div id="completion-option-'+index+'" role="option" aria-selected="'+(index===choice)+'" data-completion="'+index+'" class="completion-option"><span class="completion-symbol">'+(item.kind==='method'?'ƒ':'·')+'</span><span class="completion-name">'+escape(item.name)+'</span>'+(item.kind==='method'?'<span class="completion-signature">'+(item.arity?'(…)':'()')+'</span>':'')+'</div>').join('');
+            popup.hidden=false;list.scrollTop=previousScroll;
+            source.setAttribute('aria-activedescendant','completion-option-'+choice);
+        }else{
+            popup.hidden=true;list.innerHTML='';source.removeAttribute('aria-activedescendant');
+        }
         syncScroll();
+        if(c&&!popup.hidden){
+            const row=list.children[choice];
+            if(row.offsetTop<list.scrollTop)list.scrollTop=row.offsetTop;
+            else if(row.offsetTop+row.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=row.offsetTop+row.offsetHeight-list.clientHeight;
+        }
     }
     function updateCompletion(force=false) {
         const pos=source.selectionStart, moved=pos!==lastPosition;
@@ -172,8 +204,8 @@ function showPlayground(){
     source.onpointerdown=()=>{if(suggestions.length){suggestions=[];render();}};
     source.oncompositionstart=()=>{composing=true;updateCompletion();};
     source.oncompositionend=()=>{composing=false;sync();};
-    acceptButton.onpointerdown=e=>e.preventDefault();
-    acceptButton.onclick=acceptCompletion;
+    list.onpointerdown=e=>{if(e.target.closest('[data-completion]'))e.preventDefault();};
+    list.onclick=e=>{const row=e.target.closest('[data-completion]');if(row){choice=Number(row.dataset.completion);acceptCompletion();}};
     sync();
     function state(kind,label){status.className='status '+kind;status.querySelector('span:last-child').textContent=label;}
     function done(kind,label,value,elapsed){stopWorker();runBtn.disabled=false;stopBtn.disabled=true;state(kind,label);output.className=kind==='error'?'failed':'';output.textContent=value||'（出力なし）';$('#elapsed').textContent=elapsed===undefined?'—':elapsed.toFixed(1)+' ms · ブラウザ';}
@@ -193,7 +225,8 @@ function showPlayground(){
     source.onkeydown=e=>{
         if(e.isComposing||composing)return;
         if(e.key==='Escape'&&suggestions.length){e.preventDefault();dismissed=source.selectionStart;suggestions=[];render();return;}
-        if(e.altKey&&['ArrowUp','ArrowDown'].includes(e.key)&&suggestions.length){e.preventDefault();choice=(choice+(e.key==='ArrowDown'?1:-1)+suggestions.length)%suggestions.length;render();return;}
+        if(['ArrowUp','ArrowDown'].includes(e.key)&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&suggestions.length){e.preventDefault();choice=(choice+(e.key==='ArrowDown'?1:-1)+suggestions.length)%suggestions.length;render();return;}
+        if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&suggestions.length){e.preventDefault();acceptCompletion();return;}
         if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();if(!acceptCompletion()){source.setRangeText('    ',source.selectionStart,source.selectionEnd,'end');sync();}}
     };
     main._execute=execute;
@@ -203,7 +236,7 @@ function route(){
     const [id,anchor]=location.hash.slice(1).split('~');const next=id||'overview';
     if(next!==currentRoute||!anchor){
         if(currentRoute==='playground'&&next!=='playground')stopWorker();
-        currentRoute=next;codeBlocks=[];main._execute=null;main._resizePlayground=null;main.classList.toggle('playground-view',next==='playground');
+        currentRoute=next;codeBlocks=[];main._execute=null;main._resizePlayground=null;main._positionCompletion=null;main.classList.toggle('playground-view',next==='playground');
         if(next==='overview')overview();
         else if(next==='playground')showPlayground();
         else if(next==='examples')showExamples();
@@ -235,6 +268,7 @@ searchInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchResults.q
 searchDialog.onclick=e=>{if(e.target===searchDialog)searchDialog.close();};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(searchDialog.open)searchDialog.close();else showSearch();}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&currentRoute==='playground'){e.preventDefault();main._execute?.();}});
 narrow.addEventListener('change',()=>main._resizePlayground?.());
+window.addEventListener('resize',()=>main._positionCompletion?.());
 window.addEventListener('hashchange',route);
 try {const response=await fetch('./content.json');if(!response.ok)throw Error('HTTP '+response.status);data=await response.json();navigation();route();}
 catch(e){main.innerHTML='<div class="loading">リファレンスの読み込みに失敗しました。'+escape(e.message)+'</div>';}
