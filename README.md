@@ -1,6 +1,8 @@
 # Method Hell
 
-<img src="assets/logo.svg" alt="Method.Hell" width="560">
+<p align="center">
+  <img src="assets/logo.svg" alt="Method.Hell" width="560">
+</p>
 
 A statically typed, expression-oriented programming language built around method chains.
 

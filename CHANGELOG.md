@@ -98,3 +98,6 @@
 
 #### Fixed
 - Limit the supplied Method.Hell wordmark to README. Restore the previous reference-site navigation icon and favicon, and remove the README artwork from the Pages build.
+
+#### Changed
+- Center the README wordmark and expand the white margin on all four sides without altering its source image.
