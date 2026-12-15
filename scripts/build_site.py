@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the dependency-free GitHub Pages site from the normative spec and examples."""
 from pathlib import Path
+import hashlib
 import json
 import re
 import shutil
@@ -53,8 +54,17 @@ for stem, title, input_ in [
     p = root / "examples" / (stem + ".hell")
     examples.append({"id": stem, "title": title, "description": "競技プログラミングの実例", "path": p.relative_to(root).as_posix(),
                      "source": p.read_text(encoding="utf-8"), "input": input_, "kind": "contest"})
-libraries = {"lib." + p.stem: p.read_text(encoding="utf-8") for p in (ref / "lib").glob("*.hell")}
+libraries = {"lib." + p.stem: p.read_text(encoding="utf-8") for p in sorted((ref / "lib").glob("*.hell"))}
 data = {"sections": sections, "examples": examples, "libraries": libraries}
 (dest / "content.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+# Give all interconnected static assets the same content-derived cache key.
+assets = ("style.css", "app.mjs", "worker.mjs", "engine.mjs", "completion.mjs", "content.json")
+version = hashlib.sha256(b"".join((dest / name).read_bytes() for name in assets)).hexdigest()[:16]
+for name in ("index.html", "app.mjs", "worker.mjs"):
+    path = dest / name
+    source = path.read_text(encoding="utf-8")
+    for asset in assets:
+        source = source.replace("./" + asset, "./" + asset + "?v=" + version)
+    path.write_text(source, encoding="utf-8")
 (dest / ".nojekyll").touch()
 print(f"Built {dest}: {len(sections)} reference chapters, {len(examples)} examples")

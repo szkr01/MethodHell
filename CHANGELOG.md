@@ -67,3 +67,6 @@
 
 #### Verification
 - Site build and JavaScript syntax checks passed; all previous browser interpreter checks and 20 completion checks passed. Completion uses tolerant syntax heuristics, not the native compiler's full type checker.
+
+#### Fixed
+- Version Pages entrypoints and their static dependencies with a content-derived cache key, so deployment updates cannot silently reuse the previous cached JavaScript or CSS.
