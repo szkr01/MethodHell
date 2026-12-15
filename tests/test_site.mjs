@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {run} from '../site/engine.mjs';
+
+const {sections, examples, libraries} = JSON.parse(readFileSync(new URL('../build/site/content.json', import.meta.url), 'utf8'));
+assert.equal(sections.length, 18);
+assert.equal(Object.keys(libraries).length, 2);
+const normal = examples.filter(x => x.kind === 'example');
+assert.equal(normal.length, 24);
+for (const e of normal) {
+    const result = run(e.source, e.input, libraries);
+    assert.equal(result.ok, true, e.path + ': ' + result.error);
+    assert.equal(result.output, e.output, e.path);
+}
+const runtimeErrors = examples.filter(x => x.kind === 'runtime');
+assert.equal(runtimeErrors.length, 5);
+for (const e of runtimeErrors) assert.equal(run(e.source, e.input, libraries).ok, false, e.path);
+assert.equal(examples.filter(x => x.kind === 'compile').length, 12);
+const c = examples.find(x => x.id === 'abc478_c');
+assert.equal(run(c.source, c.input, libraries).output, 'Yes\n');
+assert.equal(run(c.source, '3 1\n3 2 1\n', libraries).output, 'No\n');
+assert.equal(run(c.source, '30 25\n1 2 2 22 14 10 14 10 18 5 15 8 17 22 10 17 11 25 13 16 9 19 26 7 11 12 23 3 30 30\n', libraries).output, 'Yes\n');
+const e = examples.find(x => x.id === 'abc478_e');
+for (const input of [e.input, '15 20\n0 9 8\n1 6 1\n0 6 8\n0 11 1\n0 4 2\n1 11 12\n0 4 14\n1 10 1\n0 12 12\n1 7 12\n1 13 1\n1 5 9\n1 10 14\n1 14 1\n1 8 12\n0 10 12\n1 4 15\n1 3 9\n0 5 14\n0 10 2\n']) {
+    const result = run(e.source, input, libraries);
+    assert.equal(result.ok, true, result.error);
+    const [yes, ...values] = result.output.trim().split(/\s+/);
+    const [n, q, ...edges] = input.trim().split(/\s+/).map(Number);
+    const a = values.map(Number);
+    assert.equal(yes, 'Yes');
+    assert.equal(a.length, n);
+    assert(a.every(x => Number.isInteger(x) && x >= 1 && x <= n));
+    for (let i = 0; i < q; i++) {
+        const [t,u,v] = edges.slice(3*i, 3*i+3);
+        assert(a[u-1] + t <= a[v-1]);
+    }
+}
+assert.equal(run(e.source, '1 1\n1 1 1\n', libraries).output, 'No\n');
+assert.equal(run('globalThis.alert("x")', '', libraries).ok, false);
+assert.equal(run('Hell.value(1).notAMethod()', '', libraries).ok, false);
+console.log('Site: 18 chapters, 24 reference programs, 5 runtime errors, 6 contest samples, 2 invalid programs passed.');

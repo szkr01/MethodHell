@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Method Hell の言語仕様、実行可能なサンプル、ブラウザプレイグラウンド。">
+  <title>Method Hell — Language Reference</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar" aria-label="リファレンスのナビゲーション">
+    <a href="#overview" class="brand"><span class="brand-mark">H<span>.</span></span><span>Method Hell<small>Language reference</small></span></a>
+    <div class="nav-scroll">
+      <div class="nav-group">
+        <a class="nav-link" data-route="overview" href="#overview"><span class="nav-symbol">⌂</span>はじめに</a>
+        <a class="nav-link" data-route="playground" href="#playground"><span class="nav-symbol">▶</span>Playground</a>
+        <a class="nav-link" data-route="examples" href="#examples"><span class="nav-symbol">⌘</span>コード集</a>
+      </div>
+      <nav id="spec-nav"></nav>
+    </div>
+    <div class="sidebar-footer"><a href="https://github.com/szkr01/MethodHell" target="_blank" rel="noopener">GitHub ↗</a><span>v1.0</span></div>
+  </aside>
+  <div class="shell">
+    <header class="topbar">
+      <div class="top-left"><button class="icon-button menu-toggle" id="mobile-menu" aria-label="メニューを開く" aria-expanded="false">☰</button><span id="breadcrumb">Reference</span></div>
+      <div class="top-right">
+        <button class="search-button" id="search-open"><span class="search-icon" aria-hidden="true">⌕</span><span>検索</span><kbd>Ctrl K</kbd></button>
+        <button class="icon-button theme-toggle" id="theme-toggle" aria-label="テーマの切り替え" title="テーマの切り替え">◐</button>
+        <a href="#playground" id="top-playground" class="button compact action-link">Playground <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><div class="loading">リファレンスを読み込んでいます…</div></main>
+  </div>
+  <dialog id="search-dialog" aria-label="リファレンス検索">
+    <div class="search-field"><span class="search-icon" aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="型、メソッド、構文を検索…" autocomplete="off"><button class="compact icon-button" id="search-close" aria-label="閉じる">×</button></div>
+    <div id="search-results" class="search-results"></div>
+    <div class="search-footer"><kbd>Esc</kbd> 閉じる</div>
+  </dialog>
+  <div class="mobile-backdrop" id="mobile-backdrop"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

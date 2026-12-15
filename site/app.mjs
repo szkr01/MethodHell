@@ -1,0 +1,173 @@
+const $ = selector => document.querySelector(selector);
+const main = $('#main'), sidebar = $('#sidebar');
+let data, currentRoute = '', selected = '12_io', draft = null, worker = null, timer = null, toastTimer = null;
+const github = 'https://github.com/szkr01/MethodHell';
+const escape = value => String(value).replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const attr = escape;
+const searchDialog = $('#search-dialog'), searchInput = $('#search-input'), searchResults = $('#search-results');
+const mobileButton = $('#mobile-menu'), mobileBackdrop = $('#mobile-backdrop');
+function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    $('#theme-toggle').textContent = theme === 'dark' ? '☀' : '◐';
+    $('#theme-toggle').title = theme === 'dark' ? 'ライトテーマ' : 'ダークテーマ';
+    localStorage.setItem('mh-theme', theme);
+}
+setTheme(localStorage.getItem('mh-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('#theme-toggle').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+function menu(open) { sidebar.classList.toggle('open',open);mobileBackdrop.classList.toggle('show',open);mobileButton.setAttribute('aria-expanded',String(open)); }
+mobileButton.onclick = () => menu(!sidebar.classList.contains('open'));
+mobileBackdrop.onclick = () => menu(false);
+function toast(message){const node=$('#toast');node.textContent=message;node.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.style.display='none',1700);}
+async function copy(value){try{await navigator.clipboard.writeText(value);toast('コピーしました');}catch{toast('コピーできませんでした');}}
+function highlight(source){
+    const pattern=/(\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\[\s\S]|[^"\\])*"|-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\b(?:true|false|Hell)\b|\b[A-Za-z_][\w]*(?=\s*\())/g;
+    let out='',start=0;for(const m of source.matchAll(pattern)){const p=m.index,s=m[0];out+=escape(source.slice(start,p));const kind=s.startsWith('//')||s.startsWith('/*')?'c':s.startsWith('"')?'s':/^-?\d/.test(s)?'n':['Hell','true','false'].includes(s)?'k':'m';out+='<span class="syntax-'+kind+'">'+escape(s)+'</span>';start=p+s.length;}return out+escape(source.slice(start));
+}
+function inline(markdown){
+    let out='',start=0;
+    const re=/(`[^`]*`|\*\*[^*]+\*\*|\[[^\]]+\]\([^\s)]+\))/g;
+    for(const m of markdown.matchAll(re)){out+=escape(markdown.slice(start,m.index));const s=m[0];
+        if(s.startsWith('`'))out+='<code>'+escape(s.slice(1,-1))+'</code>';
+        else if(s.startsWith('**'))out+='<strong>'+escape(s.slice(2,-2))+'</strong>';
+        else {const p=s.lastIndexOf(']('),title=s.slice(1,p),href=s.slice(p+2,-1);out+=/^https?:\/\//.test(href)?'<a href="'+attr(href)+'" target="_blank" rel="noopener">'+escape(title)+'</a>':escape(title);}
+        start=m.index+s.length;
+    }return out+escape(markdown.slice(start));
+}
+let codeBlocks=[];
+function codeBox(code,lang='javascript',label='example.hell'){
+    const i=codeBlocks.push(code)-1,tryButton=lang==='javascript'||lang==='hell';
+    return '<div class="code-block"><div class="code-bar"><span>'+escape(label)+'</span><div class="code-tools"><button class="button compact" data-copy-code="'+i+'">コピー</button>'+(tryButton?'<button class="button compact action-link" data-try-code="'+i+'">▶ 試す</button>':'')+'</div></div><pre><code>'+(tryButton?highlight(code):escape(code))+'</code></pre></div>';
+}
+function markdown(md){
+    const lines=md.split('\n'),toc=[],html=[];let i=0;
+    const tableCells=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim());
+    while(i<lines.length){
+        const line=lines[i];
+        if(!line.trim()){i++;continue;}
+        if(line.startsWith('```')){const lang=line.slice(3).trim(),s=[];i++;while(i<lines.length&&!lines[i].startsWith('```'))s.push(lines[i++]);i++;html.push(codeBox(s.join('\n'),lang,lang==='javascript'?'example.hell':lang||'text'));continue;}
+        const h=line.match(/^(#{2,5})\s+(.+)$/);
+        if(h){const level=Math.min(h[1].length,4),id='part-'+toc.length,title=h[2];toc.push({id,title});html.push('<h'+level+' id="'+id+'">'+inline(title)+'</h'+level+'>');i++;continue;}
+        if(line.startsWith('|')&&/^\s*\|?[\s:|\-]+\|?\s*$/.test(lines[i+1]||'')){const header=tableCells(line);i+=2;const body=[];while(i<lines.length&&lines[i].startsWith('|'))body.push(tableCells(lines[i++]));html.push('<div class="table-wrap"><table><thead><tr>'+header.map(c=>'<th>'+inline(c)+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr>'+row.map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');continue;}
+        const list=line.match(/^(\s*)([-*]|\d+\.)\s+(.+)/);
+        if(list){const type=/\d/.test(list[2])?'ol':'ul',items=[];while(i<lines.length){const m=lines[i].match(/^\s*([-*]|\d+\.)\s+(.+)/);if(!m||(/\d/.test(m[1])?'ol':'ul')!==type)break;items.push('<li>'+inline(m[2])+'</li>');i++;}html.push('<'+type+'>'+items.join('')+'</'+type+'>');continue;}
+        if(/^---+$/.test(line)){html.push('<hr>');i++;continue;}
+        const paragraph=[line];i++;while(i<lines.length&&lines[i].trim()&&!/^(?:#{2,5}\s|```|\||\s*[-*]\s+|\s*\d+\.\s+)/.test(lines[i]))paragraph.push(lines[i++]);html.push('<p>'+inline(paragraph.join(' '))+'</p>');
+    }
+    return {html:html.join(''),toc};
+}
+function navigation(){
+    const groups=[['言語の基礎',1,5],['制御・メモリ・数値',6,8],['標準機能',9,10],['ユーザー定義とモジュール',11,12],['コンパイラ・適合性',13,18]];
+    $('#spec-nav').innerHTML=groups.map(([title,l,r])=>'<div class="nav-group"><div class="nav-title">'+title+'</div>'+data.sections.filter(x=>x.number>=l&&x.number<=r).map(x=>'<a href="#'+x.id+'" data-route="'+x.id+'" class="nav-link"><span class="nav-number">'+x.number+'</span><span>'+escape(x.title)+'</span></a>').join('')+'</div>').join('');
+}
+function docLayout(body,toc=[],route=currentRoute){
+    const right=toc.length?'<aside class="toc"><div class="toc-title">この記事の内容</div>'+toc.map(t=>'<a href="#'+route+'~'+t.id+'">'+escape(t.title)+'</a>').join('')+'</aside>':'';
+    main.innerHTML='<div class="reference-layout"><article>'+body+'</article>'+right+'</div>';
+    main.querySelectorAll('[data-copy-code]').forEach(b=>b.onclick=()=>copy(codeBlocks[Number(b.dataset.copyCode)]));
+    main.querySelectorAll('[data-try-code]').forEach(b=>b.onclick=()=>openCode(codeBlocks[Number(b.dataset.tryCode)]));
+}
+function quick(title,description,id){return '<a class="quick-link" href="#'+id+'"><span>'+escape(title)+'<small>'+escape(description)+'</small></span><span>→</span></a>';}
+function overview(){
+    const hello='Hell.stdin().ints().let(input =>\n    input.at(0).add(input.at(1)).print()\n)';
+    const body='<div class="eyebrow">Language reference / v1.0</div><h1>Method Hell</h1><p class="lead">メソッドチェーンだけで処理を記述する静的型付け言語。領域ベースのメモリ管理を採用し、GCを持たずにネイティブ x86-64 へコンパイルします。</p>'+
+        '<div class="intro-actions"><a class="button primary" href="#playground">▶ Playground を開く</a><a class="button outline" href="#spec-2">言語仕様を読む</a><a class="button compact" href="'+github+'" target="_blank" rel="noopener">ソースコード ↗</a></div>'+
+        '<h2 id="intro-first">最初のプログラム</h2><p>標準入力の整数を読み取り、最初の2つを足して出力する例です。</p>'+codeBox(hello,'hell','sum.hell')+
+        '<div class="table-wrap"><table><thead><tr><th>標準入力</th><th>標準出力</th></tr></thead><tbody><tr><td><code>10 20</code></td><td><code>30</code></td></tr></tbody></table></div>'+
+        '<h2 id="intro-concepts">リファレンス</h2><div class="quick-group">'+quick('構文と束縛','リテラル、ラムダ、let、分解パターン','spec-2')+quick('型とメモリモデル','静的型付け、ジェネリック、領域寿命、copy','spec-3')+quick('標準ライブラリ','Array、String、Cell、Option、Result、math、collections','spec-9')+quick('ユーザー定義型・モジュール','Record、関数、メソッド、import / export','spec-11')+quick('コード集','実行可能な言語例と競技プログラミング','examples')+'</div>'+
+        '<h2 id="intro-native">ネイティブコンパイラ</h2><p>C++20のコンパイラは C を経由して Linux ELF64 / Windows PE32+ を生成します。</p>'+codeBox('make\nbuild/hellc run examples/hello.hell\nbuild/hellc build examples/abc478_e.hell --emit-c -o submission.c','sh','terminal')+'<p><a href="#spec-14">コンパイラの契約とCLI →</a></p>';
+    docLayout(body,[{id:'intro-first',title:'最初のプログラム'},{id:'intro-concepts',title:'リファレンス'},{id:'intro-native',title:'ネイティブコンパイラ'}]);
+    // A runnable snippet on the introduction should include its sample input.
+    const tryBtn=main.querySelector('[data-try-code]');if(tryBtn)tryBtn.onclick=()=>openCode(hello,'10 20\n');
+}
+function showSpec(section){
+    const result=markdown(section.markdown);
+    const next=data.sections.find(x=>x.number===section.number+1),prev=data.sections.find(x=>x.number===section.number-1);
+    let links='<div class="quick-group">';
+    if(prev)links+=quick('← '+prev.title,'前の章',prev.id);
+    if(next)links+=quick(next.title,'次の章',next.id);
+    links+='</div>';
+    const body='<div class="eyebrow">言語仕様 / '+section.number+'</div><h1>'+escape(section.title)+'</h1>'+result.html+links;
+    docLayout(body,result.toc);
+}
+function showExamples(){
+    const body='<div class="eyebrow">実行可能なサンプル</div><h1>コード集</h1><p class="lead">文法・型・標準APIの実例をPlaygroundへ読み込めます。エラー例はネイティブコンパイラの期待する失敗を記録しています。</p><div class="filter-box"><input id="example-filter" type="search" placeholder="例を検索…"></div><div id="example-list"></div>';
+    docLayout(body,[{id:'samples-normal',title:'正常系'},{id:'samples-contest',title:'競技プログラミング'},{id:'samples-negative',title:'エラー例'}]);
+    function render(query=''){
+        const groups=[['samples-normal','正常系',x=>x.kind==='example'],['samples-contest','競技プログラミング',x=>x.kind==='contest'],['samples-negative','エラー例',x=>['compile','runtime'].includes(x.kind)]];
+        $('#example-list').innerHTML=groups.map(([id,title,filter])=>{const xs=data.examples.filter(x=>filter(x)&&(x.title+' '+x.path+' '+x.description).toLowerCase().includes(query.toLowerCase()));if(!xs.length)return '';return '<h2 id="'+id+'">'+title+'</h2><div class="example-list">'+xs.map(x=>'<div class="example-row"><div class="example-meta"><strong>'+escape(x.title)+'</strong><small>'+escape(x.path.split('/').at(-1))+' · '+escape(x.description)+'</small></div><a class="button compact" href="'+github+'/blob/main/'+encodeURI(x.path)+'" target="_blank" rel="noopener">ソース ↗</a><button class="button compact outline" data-example="'+attr(x.id)+'">▶ 開く</button></div>').join('')+'</div>';}).join('')||'<p>一致する例がありません。</p>';
+        $('#example-list').querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>openExample(b.dataset.example));
+    }
+    $('#example-filter').oninput=e=>render(e.target.value);render();
+}
+function openCode(source,input=''){selected='';draft={source,input};if(currentRoute==='playground')showPlayground();else location.hash='playground';}
+function openExample(id){const e=data.examples.find(x=>x.id===id);if(!e)return;selected=id;draft={source:e.source,input:e.input};if(currentRoute==='playground')showPlayground();else location.hash='playground';}
+function defaultDraft(){const e=data.examples.find(x=>x.id===selected)||data.examples.find(x=>x.id==='12_io');return {source:e.source,input:e.input};}
+function stopWorker(){if(worker){worker.terminate();worker=null;}clearTimeout(timer);timer=null;}
+function showPlayground(){
+    stopWorker();draft??=defaultDraft();
+    const options=[['言語の実例',x=>x.kind==='example'],['競技プログラミング',x=>x.kind==='contest'],['実行時エラー例',x=>x.kind==='runtime'],['静的エラー例（ネイティブで検証）',x=>x.kind==='compile']].map(([name,f])=>'<optgroup label="'+name+'">'+data.examples.filter(f).map(x=>'<option value="'+attr(x.id)+'"'+(x.id===selected?' selected':'')+'>'+escape(x.title)+'</option>').join('')+'</optgroup>').join('');
+    main.innerHTML='<section class="playground"><div class="playground-head"><div><h1>Playground</h1><p>Method Hell のコードを編集して、標準入力と実行結果を確認できます。</p></div><a class="button compact outline" href="#examples">コード集を見る ↗</a></div>'+
+        '<div class="playground-toolbar"><select id="example-select" aria-label="サンプルを選択"><option value=""'+(!selected?' selected':'')+'>カスタムコード</option>'+options+'</select><button id="run" class="button primary">▶ 実行 <span class="shortcut">Ctrl Enter</span></button><button id="stop" class="button outline" disabled>■ 停止</button><div class="toolbar-spacer"></div><button class="button compact outline" id="reset">リセット</button><button class="button compact outline" id="copy-source">コピー</button><button class="button compact outline" id="download">.hell を保存</button></div>'+
+        '<div class="workbench"><div class="editor-pane"><div class="pane-head"><strong class="filename">main.hell</strong><span>Method Hell</span></div><div class="editor"><pre class="gutter" id="line-numbers" aria-hidden="true"></pre><div class="code-stack"><pre id="highlight" aria-hidden="true"></pre><textarea id="source" aria-label="Method Hell ソースコード" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea></div></div><div class="panel-footer"><span id="code-size"></span><span>UTF-8 · LF</span></div></div>'+
+        '<div class="console-pane"><div class="pane-head"><strong>入出力</strong><span id="status" class="status"><span class="status-dot"></span><span>待機中</span></span></div><div class="stdin-section"><div class="console-label"><span>標準入力</span><button id="clear-input" class="button compact">クリア</button></div><textarea id="stdin" aria-label="標準入力" spellcheck="false" placeholder="入力データを記述…"></textarea></div><div class="console-output"><div class="console-label"><span>標準出力 / エラー</span><button id="copy-output" class="button compact">コピー</button></div><pre id="output" class="empty" aria-live="polite">実行すると結果が表示されます。</pre></div><div class="panel-footer"><span id="elapsed">—</span><span>ブラウザ実行系</span></div></div></div>'+
+        '<p class="playground-note">ブラウザ用のASTインタープリタで実行しています。ネイティブの <a href="#spec-14">hellc</a> とは異なり、静的な領域寿命検査・未評価分岐の型検査は行いません。実行時間・配列サイズ・出力の上限があります。</p></section>';
+    const source=$('#source'),input=$('#stdin'),numbers=$('#line-numbers'),pre=$('#highlight'),output=$('#output'),runBtn=$('#run'),stopBtn=$('#stop'),status=$('#status');source.value=draft.source;input.value=draft.input;
+    function syncScroll(){pre.scrollTop=source.scrollTop;pre.scrollLeft=source.scrollLeft;numbers.scrollTop=source.scrollTop;}
+    function sync(){draft.source=source.value;const lines=source.value.split('\n').length;pre.innerHTML=highlight(source.value)+'\n';numbers.textContent=Array.from({length:lines},(_,i)=>i+1).join('\n')+'\n';$('#code-size').textContent=lines+' 行 · '+new TextEncoder().encode(source.value).length+' bytes';syncScroll();}
+    source.oninput=sync;source.onscroll=syncScroll;input.oninput=()=>draft.input=input.value;sync();
+    function state(kind,label){status.className='status '+kind;status.querySelector('span:last-child').textContent=label;}
+    function done(kind,label,value,elapsed){stopWorker();runBtn.disabled=false;stopBtn.disabled=true;state(kind,label);output.className=kind==='error'?'failed':'';output.textContent=value||'（出力なし）';$('#elapsed').textContent=elapsed===undefined?'—':elapsed.toFixed(1)+' ms · ブラウザ';}
+    function execute(){stopWorker();draft.source=source.value;draft.input=input.value;runBtn.disabled=true;stopBtn.disabled=false;state('running','実行中');output.className='empty';output.textContent='実行しています…';$('#elapsed').textContent='—';
+        worker=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
+        worker.onmessage=({data:r})=>done(r.ok?'success':'error',r.ok?'正常終了':'エラー',r.output+(r.ok?'':(r.output?'\n':'')+r.error),r.elapsed);
+        worker.onerror=e=>done('error','エラー',e.message||'ブラウザ実行系の起動に失敗しました');
+        worker.postMessage({source:draft.source,input:draft.input,libraries:data.libraries});
+        timer=setTimeout(()=>done('error','時間制限','ブラウザの実行時間制限 (10 秒) に達しました。'),10000);
+    }
+    runBtn.onclick=execute;stopBtn.onclick=()=>done('error','停止しました','実行を停止しました。');
+    $('#example-select').onchange=e=>{if(e.target.value)openExample(e.target.value);else selected='';};
+    $('#reset').onclick=()=>{draft=defaultDraft();showPlayground();};
+    $('#copy-source').onclick=()=>copy(source.value);$('#copy-output').onclick=()=>copy(output.textContent);
+    $('#clear-input').onclick=()=>{input.value='';draft.input='';};
+    $('#download').onclick=()=>{const url=URL.createObjectURL(new Blob([source.value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='main.hell';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+    source.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();source.setRangeText('    ',source.selectionStart,source.selectionEnd,'end');sync();}};
+    main._execute=execute;
+}
+function route(){
+    if(!data)return;
+    const [id,anchor]=location.hash.slice(1).split('~');const next=id||'overview';
+    if(next!==currentRoute||!anchor){
+        if(currentRoute==='playground'&&next!=='playground')stopWorker();
+        currentRoute=next;codeBlocks=[];main._execute=null;
+        if(next==='overview')overview();
+        else if(next==='playground')showPlayground();
+        else if(next==='examples')showExamples();
+        else{const s=data.sections.find(x=>x.id===next);if(s)showSpec(s);else{location.hash='overview';return;}}
+        $('#breadcrumb').textContent=next==='overview'?'Reference / はじめに':next==='playground'?'Playground':next==='examples'?'Reference / コード集':'Reference / '+data.sections.find(x=>x.id===next).title;
+        document.title=$('#breadcrumb').textContent+' — Method Hell';
+        document.querySelectorAll('[data-route]').forEach(a=>{a.classList.toggle('active',a.dataset.route===next);if(a.dataset.route===next)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+        main.scrollTop=0;
+    }
+    if(anchor)requestAnimationFrame(()=>document.getElementById(anchor)?.scrollIntoView({block:'start'}));
+    menu(false);
+}
+function showSearch(){
+    if(!data)return;searchDialog.showModal();searchInput.value='';results('');searchInput.focus();
+}
+function results(q){
+    q=q.toLowerCase().trim();let items=[];
+    if(!q){items=[{title:'Playground',detail:'ブラウザで実行する',id:'playground'},{title:'コード集',detail:'実際のMethod Hellソース',id:'examples'},{title:'言語仕様',detail:'字句・構文',id:'spec-2'}];}
+    else {
+        for(const s of data.sections){const body=s.markdown,low=body.toLowerCase(),j=low.indexOf(q);if(s.title.toLowerCase().includes(q)||j>=0){const detail=j>=0?body.slice(Math.max(0,j-35),j+90).replace(/\s+/g,' '):'言語仕様';items.push({title:s.number+'. '+s.title,detail,id:s.id,rank:s.title.toLowerCase().includes(q)?0:1});}}
+        for(const e of data.examples)if((e.title+' '+e.description+' '+e.source).toLowerCase().includes(q))items.push({title:e.title,detail:e.path,example:e.id,rank:e.title.toLowerCase().includes(q)?0:2});
+        items.sort((a,b)=>a.rank-b.rank);
+    }
+    searchResults.innerHTML=items.length?items.slice(0,18).map((s,i)=>'<button class="search-result" data-result="'+i+'"><strong>'+escape(s.title)+'</strong><small>'+escape(s.detail)+'</small></button>').join(''):'<div class="loading">一致する結果がありません。</div>';
+    searchResults.querySelectorAll('[data-result]').forEach(b=>b.onclick=()=>{const s=items[Number(b.dataset.result)];searchDialog.close();if(s.example)openExample(s.example);else location.hash=s.id;});
+}
+$('#search-open').onclick=showSearch;$('#search-close').onclick=()=>searchDialog.close();searchInput.oninput=()=>results(searchInput.value);
+searchInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchResults.querySelector('button')?.click();}};
+searchDialog.onclick=e=>{if(e.target===searchDialog)searchDialog.close();};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(searchDialog.open)searchDialog.close();else showSearch();}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&currentRoute==='playground'){e.preventDefault();main._execute?.();}});
+window.addEventListener('hashchange',route);
+try {const response=await fetch('./content.json');if(!response.ok)throw Error('HTTP '+response.status);data=await response.json();navigation();route();}
+catch(e){main.innerHTML='<div class="loading">リファレンスの読み込みに失敗しました。'+escape(e.message)+'</div>';}
