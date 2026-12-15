@@ -58,7 +58,7 @@ libraries = {"lib." + p.stem: p.read_text(encoding="utf-8") for p in sorted((ref
 data = {"sections": sections, "examples": examples, "libraries": libraries}
 (dest / "content.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 # Give all interconnected static assets the same content-derived cache key.
-assets = ("style.css", "app.mjs", "worker.mjs", "engine.mjs", "completion.mjs", "content.json", "icon.svg", "logo.svg")
+assets = ("style.css", "app.mjs", "worker.mjs", "engine.mjs", "completion.mjs", "content.json", "icon.svg")
 version = hashlib.sha256(b"".join((dest / name).read_bytes() for name in assets)).hexdigest()[:16]
 for name in ("index.html", "app.mjs", "worker.mjs"):
     path = dest / name
