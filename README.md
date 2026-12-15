@@ -4,7 +4,7 @@
   <img src="assets/logo.svg" alt="Method.Hell" width="560">
 </p>
 
-A statically typed, expression-oriented programming language built around method chains.
+メソッドチェーンとラムダ式だけで処理を記述する、静的型付け・式指向のプログラミング言語です。
 
 ```javascript
 Hell.stdin().ints().let(input =>
@@ -12,11 +12,11 @@ Hell.stdin().ints().let(input =>
 )
 ```
 
-## Reference and playground
+## リファレンスと Playground
 
-[Language reference and interactive playground](https://szkr01.github.io/MethodHell/) (Japanese), generated from the user-facing reference ([docs/reference.md](docs/reference.md)) and examples. The browser uses a dedicated AST interpreter, not the native C++ compiler; it does not perform static region-lifetime or unexecuted-branch checks.
+[言語リファレンス・ブラウザ Playground](https://szkr01.github.io/MethodHell/) は、ユーザー向けリファレンス（[docs/reference.md](docs/reference.md)）とサンプルコード集から生成されています。ブラウザ上では専用の AST インタプリタで動作するため、ネイティブ C++ コンパイラが行う静的な領域寿命検査や未実行分岐の型検査は行いません。
 
-Preview locally (Python 3; Node.js for tests):
+ローカルでプレビューする場合（Python 3、テストには Node.js が必要です）：
 
 ```sh
 python3 scripts/build_site.py
@@ -24,9 +24,9 @@ node tests/test_site.mjs
 python3 -m http.server 8000 --directory build/site
 ```
 
-## Build and run
+## ビルドと実行
 
-Requires a C++20 GCC or Clang toolchain with 128-bit integer support, and a C11 compiler for native output. Linux x86-64 and MinGW-w64 are the intended platforms. Tests require Python 3.
+コンパイラのビルドには 128 ビット整数に対応した C++20 コンパイラ（GCC または Clang）、ネイティブ実行ファイルの生成には C11 コンパイラが必要です。Linux x86-64 と MinGW-w64 を対象としています。テストの実行には Python 3 が必要です。
 
 ```sh
 make
@@ -37,28 +37,27 @@ build/hellc build examples/abc478_e.hell --emit-c -o build/abc478_e.c
 make test
 ```
 
-CMake builds the same compiler:
+CMake でも同じコンパイラをビルドできます。
 
 ```sh
 cmake -S . -B build/cmake
 cmake --build build/cmake
 ```
 
-On Windows use GCC from MSYS2 UCRT64, e.g. `g++ -std=c++20 -O2 src/main.cpp src/parser.cpp src/compiler.cpp -o hellc.exe`.
-`--target x86_64-windows` / `--target x86_64-linux` select the native toolchain; `--cc` overrides the C compiler. The selected toolchain must support the requested target.
-Generated C is self-contained and can be submitted to a judge that accepts C11 with GCC extensions.
+Windows 環境では MSYS2 UCRT64 の GCC を使用します（例：`g++ -std=c++20 -O2 src/main.cpp src/parser.cpp src/compiler.cpp -o hellc.exe`）。
+`--target x86_64-windows` / `--target x86_64-linux` でネイティブ出力のターゲットを選択でき、`--cc` で使用する C コンパイラを上書きできます（指定したターゲットに対応するツールチェーンが必要です）。
+`--emit-c` で生成される C コードは単体で完結しており、GCC 拡張付きの C11 を受け付けるオンラインジャッジへそのまま提出できます。
 
-## Design
+## 設計の特徴
 
-- C++20 frontend, static typing and specialization; C11 code generation, no interpreter or VM.
-- Scoped bump allocation, static lifetime checking, destination-passing ABI, stable Array/Cell headers.
-- No GC, reference counting, or individual object heap allocations in generated programs.
-- General-purpose built-ins, static functions, recursion, records, generics, modules, and higher-order callbacks.
+- C++20 フロントエンドによる静的型付け・ジェネリクス特殊化と、インタプリタや VM を介さない C11 コード生成。
+- スコープ単位のバンプアロケーション、静的な領域寿命検査、結果配置（destination-passing）ABI、アドレスが移動しない `Array` / `Cell` ヘッダ。
+- 生成されるプログラムは GC・参照カウント・個別オブジェクトのヒープ割り当てを行いません。
+- 汎用的な組み込み機能、静的関数、再帰、Record、ジェネリクス、モジュール、高階コールバックを備えています。
 
-## Specification and verification
+## ドキュメント・仕様・検証
 
-[SPEC.md](SPEC.md) is the normative language specification. [CHANGELOG.md](CHANGELOG.md) records actual implementation and verification.
-The two ABC478 solutions in [examples](examples) are written in Method Hell; the E solution implements iterative Kosaraju using only the ordinary language features.
-Run `make test` for native execution, static and runtime negative tests, and randomized and full-size problem tests.
-See [docs/verification.md](docs/verification.md) for measured results and outstanding verification work.
-For executable examples of the complete language notation and standard APIs, see [examples/reference](examples/reference/README.md); run them with `make test-examples`.
+- ユーザー向けの言語解説は [docs/reference.md](docs/reference.md)、実行可能なコード集は [examples/reference](examples/reference/README.md) を参照してください（`make test-examples` で一括検証できます）。
+- 言語の規範仕様は [SPEC.md](SPEC.md)、実装と検証の履歴は [CHANGELOG.md](CHANGELOG.md) に記録しています。
+- [examples](examples) には競技プログラミング（ABC478 C / E）の解答例を収録しています。E 問題の解答は、特別な組み込み機能を使わず通常の言語機能だけで反復版 Kosaraju 法を実装しています。
+- `make test` を実行すると、ネイティブ実行、静的・実行時エラーテスト、ランダムテストおよび最大サイズ入力のテストが走ります。測定結果と残っている検証項目は [docs/verification.md](docs/verification.md) を参照してください。
