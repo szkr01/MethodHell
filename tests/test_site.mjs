@@ -68,6 +68,9 @@ const buildFile = name => readFileSync(new URL('../build/site/'+name, import.met
 const version = buildFile('index.html').match(/app\.mjs\?v=([a-f0-9]{16})/)?.[1];
 assert(version);
 assert(buildFile('index.html').includes('style.css?v='+version));
+assert(buildFile('index.html').includes('href="./icon.svg?v='+version+'"'));
+assert(buildFile('index.html').includes('src="./icon.svg?v='+version+'"'));
+assert.equal(buildFile('icon.svg'),readFileSync(new URL('../site/icon.svg',import.meta.url),'utf8'));
 for (const name of ['completion.mjs','worker.mjs','content.json']) assert(buildFile('app.mjs').includes(name+'?v='+version));
 assert(buildFile('worker.mjs').includes('engine.mjs?v='+version));
 console.log('Pages: all entrypoints and dependencies receive one deterministic cache key.');
