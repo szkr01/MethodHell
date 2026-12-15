@@ -4,7 +4,7 @@
   <img src="assets/logo.svg" alt="Method.Hell" width="560">
 </p>
 
-メソッドチェーンとラムダ式だけで処理を記述する、静的型付け・式指向のプログラミング言語です。
+メソッドチェーンとラムダ式だけで処理を記述する、静的型付け・式指向のジョークプログラミング言語です。
 
 ```javascript
 Hell.stdin().ints().let(input =>
