@@ -113,3 +113,13 @@
 
 #### Verification
 - Reviewed `README.md` phrasing, commands, and links against the repository layout.
+
+#### Added
+- Add a scrollable, closable program tab bar to Playground, with Ctrl+N / Ctrl+Alt+N and a + button for blank programs.
+- Open samples and reference snippets next to the active program instead of replacing it. Reopen existing sample tabs without discarding edits, and retain each tab's code, input, output and editor selection/scroll position while switching.
+
+#### Changed
+- Scope reset, execution, and .hell downloads to the active program; stop an active execution when leaving its tab.
+
+#### Verification
+- Site build, JavaScript syntax checks, and site tests passed, including tab insertion, duplicate sample activation, independent drafts, reset and close.

@@ -1,7 +1,9 @@
 import {complete} from './completion.mjs';
+import {ProgramTabs} from './playground-tabs.mjs';
 const $ = selector => document.querySelector(selector);
 const main = $('#main'), sidebar = $('#sidebar');
-let data, currentRoute = '', selected = '12_io', draft = null, worker = null, timer = null, toastTimer = null;
+let data, currentRoute = '', worker = null, timer = null, toastTimer = null;
+const programs=new ProgramTabs();
 const splitSizes = {horizontal:2/3, vertical:0.57, io:0.32};
 const narrow = matchMedia('(max-width:680px)');
 const github = 'https://github.com/szkr01/MethodHell';
@@ -101,9 +103,19 @@ function showExamples(){
     }
     $('#example-filter').oninput=e=>render(e.target.value);render();
 }
-function openCode(source,input=''){selected='';draft={source,input};if(currentRoute==='playground')showPlayground();else location.hash='playground';}
-function openExample(id){const e=data.examples.find(x=>x.id===id);if(!e)return;selected=id;draft={source:e.source,input:e.input};if(currentRoute==='playground')showPlayground();else location.hash='playground';}
-function defaultDraft(){const e=data.examples.find(x=>x.id===selected)||data.examples.find(x=>x.id==='12_io');return {source:e.source,input:e.input};}
+function changeProgram(change){
+    if(currentRoute==='playground')main._leavePlayground?.();
+    change();
+    if(currentRoute==='playground'){showPlayground();$('#source').focus({preventScroll:true});}
+    else location.hash='playground';
+}
+function newProgram(){changeProgram(()=>programs.newProgram());}
+function openCode(source,input=''){changeProgram(()=>programs.openCode(source,input));}
+function openExample(id){
+    if(programs.active?.exampleId===id&&currentRoute==='playground')return;
+    const e=data.examples.find(x=>x.id===id);
+    if(e)changeProgram(()=>programs.openExample(e));
+}
 function stopWorker(){if(worker){worker.terminate();worker=null;}clearTimeout(timer);timer=null;}
 function bindSplitter(handle, container, kind) {
     const axis=()=>kind==='io'||narrow.matches?'vertical':'horizontal';
@@ -134,13 +146,31 @@ function bindSplitter(handle, container, kind) {
     return update;
 }
 function showPlayground(){
-    stopWorker();draft??=defaultDraft();main._positionCompletion=null;
-    const options=[['言語の実例',x=>x.kind==='example'],['競技プログラミング',x=>x.kind==='contest'],['実行時エラー例',x=>x.kind==='runtime'],['静的エラー例（ネイティブで検証）',x=>x.kind==='compile']].map(([name,f])=>'<optgroup label="'+name+'">'+data.examples.filter(f).map(x=>'<option value="'+attr(x.id)+'"'+(x.id===selected?' selected':'')+'>'+escape(x.title)+'</option>').join('')+'</optgroup>').join('');
+    if(!programs.active)programs.openExample(data.examples.find(x=>x.id==='12_io'));
+    const draft=programs.active;main._positionCompletion=null;
+    const options=[['言語の実例',x=>x.kind==='example'],['競技プログラミング',x=>x.kind==='contest'],['実行時エラー例',x=>x.kind==='runtime'],['静的エラー例（ネイティブで検証）',x=>x.kind==='compile']].map(([name,f])=>'<optgroup label="'+name+'">'+data.examples.filter(f).map(x=>'<option value="'+attr(x.id)+'">'+escape(x.title)+'</option>').join('')+'</optgroup>').join('');
     main.innerHTML='<section class="playground" aria-label="Playground">'+
-        '<div class="playground-toolbar"><select id="example-select" aria-label="サンプルを選択"><option value=""'+(!selected?' selected':'')+'>カスタムコード</option>'+options+'</select><button id="run" class="button primary">▶ 実行 <span class="shortcut">Ctrl Enter</span></button><button id="stop" class="button outline" disabled>■ 停止</button><div class="toolbar-spacer"></div><button class="button compact outline" id="reset">リセット</button><button class="button compact outline" id="copy-source">コピー</button><button class="button compact outline" id="download">.hell を保存</button></div>'+
-        '<div class="workbench"><div class="editor-pane"><div class="pane-head"><strong class="filename">main.hell</strong><span>Method Hell</span></div><div class="editor"><pre class="gutter" id="line-numbers" aria-hidden="true"><span></span></pre><div class="code-stack"><pre id="highlight" aria-hidden="true"><span></span></pre><textarea id="source" aria-label="Method Hell ソースコード" aria-autocomplete="both" aria-controls="completion-list" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea></div></div><div class="panel-footer"><span id="code-size"></span><span>UTF-8 · LF</span></div></div>'+
+        '<div class="playground-toolbar"><select id="example-select" aria-label="サンプルを選択"><option value="">サンプルを開く</option>'+options+'</select><button id="run" class="button primary">▶ 実行 <span class="shortcut">Ctrl Enter</span></button><button id="stop" class="button outline" disabled>■ 停止</button><div class="toolbar-spacer"></div><button class="button compact outline" id="reset">リセット</button><button class="button compact outline" id="copy-source">コピー</button><button class="button compact outline" id="download">.hell を保存</button></div>'+
+        '<div class="workbench"><div class="editor-pane"><div class="editor-tabbar"><div id="editor-tabs" class="editor-tabs" role="tablist" aria-label="プログラム"></div><button id="new-program" class="tab-new" aria-label="新規プログラム" title="新規プログラム (Ctrl+N / Ctrl+Alt+N)">+</button></div><div class="editor"><pre class="gutter" id="line-numbers" aria-hidden="true"><span></span></pre><div class="code-stack"><pre id="highlight" aria-hidden="true"><span></span></pre><textarea id="source" aria-label="Method Hell ソースコード" aria-autocomplete="both" aria-controls="completion-list" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea></div></div><div class="panel-footer"><span id="code-size"></span><span>UTF-8 · LF</span></div></div>'+
         '<div id="workspace-split" class="resize-handle" role="separator" tabindex="0" aria-label="エディタと入出力の境界" aria-valuemin="15" aria-valuemax="85"></div><div class="console-pane"><div class="pane-head"><strong>入出力</strong><span id="status" class="status"><span class="status-dot"></span><span>待機中</span></span></div><div class="console-body"><div class="stdin-section"><div class="console-label"><span>標準入力</span><button id="clear-input" class="button compact">クリア</button></div><textarea id="stdin" aria-label="標準入力" spellcheck="false" placeholder="入力データを記述…"></textarea></div><div id="io-split" class="resize-handle" role="separator" tabindex="0" aria-label="標準入力と標準出力の境界" aria-valuemin="15" aria-valuemax="85"></div><div class="console-output"><div class="console-label"><span>標準出力 / エラー</span><button id="copy-output" class="button compact">コピー</button></div><pre id="output" class="empty" aria-live="polite">実行すると結果が表示されます。</pre></div></div><div class="panel-footer"><span id="elapsed">—</span><span>ブラウザ実行系</span></div></div></div><div id="completion-popup" hidden><div id="completion-list" role="listbox" aria-label="補完候補"></div><div class="completion-keys"><span>↑ ↓ 選択</span><span>Tab / Enter 確定</span><span>Esc 閉じる</span></div></div></section>';
     const source=$('#source'),input=$('#stdin'),numbers=$('#line-numbers>span'),pre=$('#highlight>span'),output=$('#output'),runBtn=$('#run'),stopBtn=$('#stop'),status=$('#status');source.value=draft.source;input.value=draft.input;
+    const tabList=$('#editor-tabs');
+    function renderTabs(){
+        tabList.innerHTML=programs.tabs.map(t=>'<div class="editor-tab'+(t===programs.active?' active':'')+'"><button class="tab-name" role="tab" aria-selected="'+(t===programs.active)+'" data-open-tab="'+t.id+'" title="'+attr(t.name)+'">'+escape(t.name)+'</button><button class="tab-close" data-close-tab="'+t.id+'" aria-label="'+attr(t.name+' を閉じる')+'" title="閉じる">×</button></div>').join('');
+        tabList.querySelector('.editor-tab.active')?.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+    tabList.onclick=e=>{
+        const close=e.target.closest('[data-close-tab]'),open=e.target.closest('[data-open-tab]');
+        if(close){
+            const tab=programs.tabs.find(t=>t.id===Number(close.dataset.closeTab));
+            if(tab===programs.active)changeProgram(()=>programs.close(tab));
+            else{programs.close(tab);renderTabs();}
+        }else if(open){
+            const tab=programs.tabs.find(t=>t.id===Number(open.dataset.openTab));
+            if(tab!==programs.active)changeProgram(()=>programs.active=tab);
+        }
+    };
+    $('#new-program').onclick=newProgram;renderTabs();
     main._resizePlayground=bindSplitter($('#workspace-split'),$('.workbench'),'workspace');bindSplitter($('#io-split'),$('.console-body'),'io');
     const popup=$('#completion-popup'),list=$('#completion-list');
     let suggestions=[],choice=0,composing=false,dismissed=null,lastPosition=-1;
@@ -206,9 +236,16 @@ function showPlayground(){
     source.oncompositionend=()=>{composing=false;sync();};
     list.onpointerdown=e=>{if(e.target.closest('[data-completion]'))e.preventDefault();};
     list.onclick=e=>{const row=e.target.closest('[data-completion]');if(row){choice=Number(row.dataset.completion);acceptCompletion();}};
+    if(draft.view){source.setSelectionRange(draft.view.start,draft.view.end,draft.view.direction);source.scrollTop=draft.view.top;source.scrollLeft=draft.view.left;input.scrollTop=draft.view.inputTop;}
     sync();
     function state(kind,label){status.className='status '+kind;status.querySelector('span:last-child').textContent=label;}
-    function done(kind,label,value,elapsed){stopWorker();runBtn.disabled=false;stopBtn.disabled=true;state(kind,label);output.className=kind==='error'?'failed':'';output.textContent=value||'（出力なし）';$('#elapsed').textContent=elapsed===undefined?'—':elapsed.toFixed(1)+' ms · ブラウザ';}
+    function renderResult(){
+        const r=draft.result;if(!r)return;
+        state(r.kind,r.label);output.className=r.kind==='error'?'failed':'';
+        output.textContent=r.value||'（出力なし）';$('#elapsed').textContent=r.elapsed===undefined?'—':r.elapsed.toFixed(1)+' ms · ブラウザ';
+    }
+    renderResult();
+    function done(kind,label,value,elapsed){stopWorker();draft.result={kind,label,value,elapsed};runBtn.disabled=false;stopBtn.disabled=true;renderResult();}
     function execute(){stopWorker();draft.source=source.value;draft.input=input.value;runBtn.disabled=true;stopBtn.disabled=false;state('running','実行中');output.className='empty';output.textContent='実行しています…';$('#elapsed').textContent='—';
         worker=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
         worker.onmessage=({data:r})=>done(r.ok?'success':'error',r.ok?'正常終了':'エラー',r.output+(r.ok?'':(r.output?'\n':'')+r.error),r.elapsed);
@@ -217,11 +254,11 @@ function showPlayground(){
         timer=setTimeout(()=>done('error','時間制限','ブラウザの実行時間制限 (10 秒) に達しました。'),10000);
     }
     runBtn.onclick=execute;stopBtn.onclick=()=>done('error','停止しました','実行を停止しました。');
-    $('#example-select').onchange=e=>{if(e.target.value)openExample(e.target.value);else selected='';};
-    $('#reset').onclick=()=>{draft=defaultDraft();showPlayground();};
+    $('#example-select').onchange=e=>{const id=e.target.value;e.target.value='';if(id)openExample(id);};
+    $('#reset').onclick=()=>{stopWorker();programs.reset();showPlayground();};
     $('#copy-source').onclick=()=>copy(source.value);$('#copy-output').onclick=()=>copy(output.textContent);
     $('#clear-input').onclick=()=>{input.value='';draft.input='';};
-    $('#download').onclick=()=>{const url=URL.createObjectURL(new Blob([source.value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='main.hell';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+    $('#download').onclick=()=>{const url=URL.createObjectURL(new Blob([source.value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=draft.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
     source.onkeydown=e=>{
         if(e.isComposing||composing)return;
         if(e.key==='Escape'&&suggestions.length){e.preventDefault();dismissed=source.selectionStart;suggestions=[];render();return;}
@@ -230,13 +267,17 @@ function showPlayground(){
         if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();if(!acceptCompletion()){source.setRangeText('    ',source.selectionStart,source.selectionEnd,'end');sync();}}
     };
     main._execute=execute;
+    main._leavePlayground=()=>{
+        if(worker)done('error','停止しました','実行を停止しました。');
+        draft.view={start:source.selectionStart,end:source.selectionEnd,direction:source.selectionDirection,top:source.scrollTop,left:source.scrollLeft,inputTop:input.scrollTop};
+    };
 }
 function route(){
     if(!data)return;
     const [id,anchor]=location.hash.slice(1).split('~');const next=id||'overview';
     if(next!==currentRoute||!anchor){
-        if(currentRoute==='playground'&&next!=='playground')stopWorker();
-        currentRoute=next;codeBlocks=[];main._execute=null;main._resizePlayground=null;main._positionCompletion=null;main.classList.toggle('playground-view',next==='playground');
+        if(currentRoute==='playground')main._leavePlayground?.();
+        currentRoute=next;codeBlocks=[];main._execute=null;main._resizePlayground=null;main._positionCompletion=null;main._leavePlayground=null;main.classList.toggle('playground-view',next==='playground');
         if(next==='overview')overview();
         else if(next==='playground')showPlayground();
         else if(next==='examples')showExamples();
@@ -266,7 +307,14 @@ function results(q){
 $('#search-open').onclick=showSearch;$('#search-close').onclick=()=>searchDialog.close();searchInput.oninput=()=>results(searchInput.value);
 searchInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchResults.querySelector('button')?.click();}};
 searchDialog.onclick=e=>{if(e.target===searchDialog)searchDialog.close();};
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(searchDialog.open)searchDialog.close();else showSearch();}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&currentRoute==='playground'){e.preventDefault();main._execute?.();}});
+document.addEventListener('keydown',e=>{
+    if(!(e.ctrlKey||e.metaKey))return;
+    if(e.key.toLowerCase()==='k'){e.preventDefault();if(searchDialog.open)searchDialog.close();else showSearch();}
+    if(currentRoute==='playground'&&!searchDialog.open){
+        if(e.key.toLowerCase()==='n'&&!e.shiftKey){e.preventDefault();if(!e.repeat)newProgram();}
+        if(e.key==='Enter'){e.preventDefault();main._execute?.();}
+    }
+});
 narrow.addEventListener('change',()=>main._resizePlayground?.());
 window.addEventListener('resize',()=>main._positionCompletion?.());
 window.addEventListener('hashchange',route);
