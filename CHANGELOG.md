@@ -101,3 +101,9 @@
 
 #### Changed
 - Center the README wordmark and expand the white margin on all four sides without altering its source image.
+
+#### Changed
+- Rewrite `README.md` in Japanese while preserving the centered `assets/logo.svg` wordmark, build instructions, architecture summary, and documentation links.
+
+#### Verification
+- Verified all relative links and commands in `README.md` against the repository layout.
