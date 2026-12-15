@@ -8,27 +8,40 @@ Hell.stdin().ints().let(input =>
 )
 ```
 
-## Goals
+## Build and run
 
-- Compile to native x86-64 executables for Windows and Linux.
-- Enforce memory safety using scoped regions and static lifetime checking, without GC, reference counting or per-object heap allocation.
-- Use a Rust compiler frontend and a C backend initially.
-- Solve competitive programming problems with general-purpose language features.
-
-## Specification
-
-[Language specification v1.0](SPEC.md) defines syntax, type checking, region semantics, standard modules, native compilation and acceptance tests. It incorporates both specification reviews.
-
-## Status
-
-Bootstrap only. The compiler, runtime and standard library are not implemented yet.
+Requires a C++20 GCC or Clang toolchain with 128-bit integer support, and a C11 compiler for native output. Linux x86-64 and MinGW-w64 are the intended platforms. Tests require Python 3.
 
 ```sh
-cargo build
-cargo test
-cargo run -- --help
+make
+build/hellc check examples/sum.hell
+build/hellc run examples/hello.hell
+build/hellc build examples/abc478_c.hell -o build/abc478_c
+build/hellc build examples/abc478_e.hell --emit-c -o build/abc478_e.c
+make test
 ```
 
-The first end-to-end targets are ABC478 C and E. Generated C must also be available for judges that accept C source.
+CMake builds the same compiler:
 
-See [AGENTS.md](AGENTS.md) for development and merge rules and [CHANGELOG.md](CHANGELOG.md) for changes.
+```sh
+cmake -S . -B build/cmake
+cmake --build build/cmake
+```
+
+On Windows use GCC from MSYS2 UCRT64, e.g. `g++ -std=c++20 -O2 src/main.cpp src/parser.cpp src/compiler.cpp -o hellc.exe`.
+`--target x86_64-windows` / `--target x86_64-linux` select the native toolchain; `--cc` overrides the C compiler. The selected toolchain must support the requested target.
+Generated C is self-contained and can be submitted to a judge that accepts C11 with GCC extensions.
+
+## Design
+
+- C++20 frontend, static typing and specialization; C11 code generation, no interpreter or VM.
+- Scoped bump allocation, static lifetime checking, destination-passing ABI, stable Array/Cell headers.
+- No GC, reference counting, or individual object heap allocations in generated programs.
+- General-purpose built-ins, static functions, recursion, records, generics, modules, and higher-order callbacks.
+
+## Specification and verification
+
+[SPEC.md](SPEC.md) is the normative language specification. [CHANGELOG.md](CHANGELOG.md) records actual implementation and verification.
+The two ABC478 solutions in [examples](examples) are written in Method Hell; the E solution implements iterative Kosaraju using only the ordinary language features.
+Run `make test` for native execution, static and runtime negative tests, and randomized and full-size problem tests.
+See [docs/verification.md](docs/verification.md) for measured results and outstanding verification work.

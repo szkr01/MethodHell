@@ -1,0 +1,128 @@
+Hell.module()
+    .function("edge", ["Array<Int>", "Array<Int>", "Array<Int>", "Int", "Int", "Int"], "Unit",
+        (head, to, next, from, target, i) =>
+            next.set(i, head.at(from)).let(_ =>
+                to.set(i, target).let(_ =>
+                    head.set(from, i).let(_ => Hell.unit())
+                )
+            )
+    )
+    .function("finish", ["Int", "Array<Int>", "Array<Int>", "Array<Int>", "Array<Int>", "Array<Int>"], "Unit",
+        (n, head, to, next, seen, order) =>
+            head.copy().let(cursor =>
+                Hell.empty("Int").let(stack =>
+                    Hell.range(1, n.add(1)).forEach(start =>
+                        seen.at(start).eq(0).then(() =>
+                            seen.set(start, 1).let(_ =>
+                                stack.push(start).let(_ =>
+                                    Hell.while(
+                                        () => stack.isEmpty().not(),
+                                        () => stack.at(stack.len().sub(1)).let(v =>
+                                            cursor.at(v).let(e =>
+                                                e.eq(-1).ifElse(
+                                                    () => stack.pop().let(_ =>
+                                                        order.push(v).let(_ => Hell.unit())
+                                                    ),
+                                                    () => cursor.set(v, next.at(e)).let(_ =>
+                                                        to.at(e).let(u =>
+                                                            seen.at(u).eq(0).then(() =>
+                                                                seen.set(u, 1).let(_ => stack.push(u))
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+    )
+    .function("components", ["Int", "Array<Int>", "Array<Int>", "Array<Int>", "Array<Int>", "Array<Int>"], "Unit",
+        (n, head, to, next, order, comp) =>
+            Hell.cell(0).let(id =>
+                Hell.empty("Int").let(stack =>
+                    Hell.range(0, n).forEach(j =>
+                        order.at(n.sub(1).sub(j)).let(start =>
+                            comp.at(start).eq(-1).then(() =>
+                                comp.set(start, id.get()).let(_ =>
+                                    stack.push(start).let(_ =>
+                                        Hell.while(
+                                            () => stack.isEmpty().not(),
+                                            () => stack.pop().unwrap().let(v =>
+                                                head.at(v).while(
+                                                    e => e.ne(-1),
+                                                    e => to.at(e).let(u =>
+                                                        comp.at(u).eq(-1).then(() =>
+                                                            comp.set(u, id.get()).let(_ => stack.push(u))
+                                                        ).let(_ => next.at(e))
+                                                    )
+                                                )
+                                            )
+                                        ).let(_ => id.set(id.get().add(1)))
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+    )
+    .run(() =>
+        Hell.stdin().ints().let(input =>
+            input.at(0).let(n =>
+                input.at(1).let(q =>
+                    Hell.values(
+                        Hell.array(n.add(1), -1),
+                        Hell.array(n.add(1), -1),
+                        Hell.array(q, 0),
+                        Hell.array(q, 0),
+                        Hell.array(q, -1),
+                        Hell.array(q, -1)
+                    ).let((head, reverseHead, to, reverseTo, next, reverseNext) =>
+                        Hell.range(0, q).forEach(i =>
+                            i.mul(3).add(2).let(p =>
+                                input.at(p.add(1)).let(u =>
+                                    input.at(p.add(2)).let(v =>
+                                        Hell.local().edge(head, to, next, u, v, i).let(_ =>
+                                            Hell.local().edge(reverseHead, reverseTo, reverseNext, v, u, i)
+                                        )
+                                    )
+                                )
+                            )
+                        ).let(_ =>
+                            Hell.array(n.add(1), 0).let(seen =>
+                                Hell.empty("Int").let(order =>
+                                    Hell.local().finish(n, head, to, next, seen, order).let(_ =>
+                                        Hell.array(n.add(1), -1).let(comp =>
+                                            Hell.local().components(n, reverseHead, reverseTo, reverseNext, order, comp).let(_ =>
+                                                Hell.range(0, q).any(i =>
+                                                    i.mul(3).add(2).let(p =>
+                                                        input.at(p).eq(1).and(
+                                                            comp.at(input.at(p.add(1))).eq(
+                                                                comp.at(input.at(p.add(2)))
+                                                            )
+                                                        )
+                                                    )
+                                                ).ifElse(
+                                                    () => "No".print(),
+                                                    () => "Yes".print().let(_ =>
+                                                        Hell.range(1, n.add(1))
+                                                            .map(v => comp.at(v).add(1))
+                                                            .join(" ").print()
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    )

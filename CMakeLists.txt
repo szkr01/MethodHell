@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(MethodHell LANGUAGES CXX)
+if (NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" OR MSVC)
+  message(FATAL_ERROR "Method Hell currently requires GCC or Clang with native __int128 support.")
+endif()
+add_executable(hellc src/main.cpp src/parser.cpp src/compiler.cpp)
+target_compile_features(hellc PRIVATE cxx_std_20)
+target_compile_options(hellc PRIVATE -Wall -Wextra)
