@@ -14,9 +14,9 @@ Hell.stdin().ints().let(input =>
 
 ## リファレンスと Playground
 
-[言語リファレンス・ブラウザ Playground](https://szkr01.github.io/MethodHell/) は、ユーザー向けリファレンス（[docs/reference.md](docs/reference.md)）とサンプルコード集から生成されています。ブラウザ上では専用の AST インタプリタで動作するため、ネイティブ C++ コンパイラが行う静的な領域寿命検査や未実行分岐の型検査は行いません。
+ブラウザ上で試せる [言語リファレンス・Playground](https://szkr01.github.io/MethodHell/) を公開しています。Playground はブラウザ専用のインタプリタで動作するため、ネイティブコンパイラにある静的な寿命検査や、実行されない分岐の型検査は省略しています。
 
-ローカルでプレビューする場合（Python 3、テストには Node.js が必要です）：
+サイトをローカルでプレビューする手順は次のとおりです（ビルドに Python 3、テストに Node.js が必要です）。
 
 ```sh
 python3 scripts/build_site.py
@@ -26,7 +26,7 @@ python3 -m http.server 8000 --directory build/site
 
 ## ビルドと実行
 
-コンパイラのビルドには 128 ビット整数に対応した C++20 コンパイラ（GCC または Clang）、ネイティブ実行ファイルの生成には C11 コンパイラが必要です。Linux x86-64 と MinGW-w64 を対象としています。テストの実行には Python 3 が必要です。
+対応環境は Linux x86-64 と Windows（MinGW-w64）です。ビルドには 128 ビット整数に対応した C++20 コンパイラ（GCC / Clang）と C11 コンパイラ、テストの実行には Python 3 が必要です。
 
 ```sh
 make
@@ -44,20 +44,20 @@ cmake -S . -B build/cmake
 cmake --build build/cmake
 ```
 
-Windows 環境では MSYS2 UCRT64 の GCC を使用します（例：`g++ -std=c++20 -O2 src/main.cpp src/parser.cpp src/compiler.cpp -o hellc.exe`）。
-`--target x86_64-windows` / `--target x86_64-linux` でネイティブ出力のターゲットを選択でき、`--cc` で使用する C コンパイラを上書きできます（指定したターゲットに対応するツールチェーンが必要です）。
-`--emit-c` で生成される C コードは単体で完結しており、GCC 拡張付きの C11 を受け付けるオンラインジャッジへそのまま提出できます。
+- **Windows でのビルド**: MSYS2 UCRT64 の GCC を使用します（例：`g++ -std=c++20 -O2 src/main.cpp src/parser.cpp src/compiler.cpp -o hellc.exe`）。
+- **出力先・コンパイラの指定**: `--target x86_64-windows` または `--target x86_64-linux` でターゲットを選び、`--cc` で使用する C コンパイラを指定できます（対応するツールチェーンが必要です）。
+- **C コード出力（`--emit-c`）**: ランタイムを含んだ単一の C ファイルを出力します。GCC 拡張付きの C11 を受け付けるオンラインジャッジへそのまま提出できます。
 
 ## 設計の特徴
 
-- C++20 フロントエンドによる静的型付け・ジェネリクス特殊化と、インタプリタや VM を介さない C11 コード生成。
-- スコープ単位のバンプアロケーション、静的な領域寿命検査、結果配置（destination-passing）ABI、アドレスが移動しない `Array` / `Cell` ヘッダ。
-- 生成されるプログラムは GC・参照カウント・個別オブジェクトのヒープ割り当てを行いません。
-- 汎用的な組み込み機能、静的関数、再帰、Record、ジェネリクス、モジュール、高階コールバックを備えています。
+- C++20 で実装されたコンパイラが型検査・ジェネリクス特殊化を行い、VM やインタプリタを介さず C11 経由でネイティブバイナリを生成します。
+- スコープ単位の領域（リージョン）でメモリを管理し、静的な寿命検査で安全性を保ちます。生成されるバイナリは GC・参照カウント・個別オブジェクトのヒープ割り当てを行いません。
+- 静的関数、再帰、Record、ジェネリクス、モジュール分割、高階コールバックなどの汎用機能を備えています。
 
 ## ドキュメント・仕様・検証
 
-- ユーザー向けの言語解説は [docs/reference.md](docs/reference.md)、実行可能なコード集は [examples/reference](examples/reference/README.md) を参照してください（`make test-examples` で一括検証できます）。
-- 言語の規範仕様は [SPEC.md](SPEC.md)、実装と検証の履歴は [CHANGELOG.md](CHANGELOG.md) に記録しています。
-- [examples](examples) には競技プログラミング（ABC478 C / E）の解答例を収録しています。E 問題の解答は、特別な組み込み機能を使わず通常の言語機能だけで反復版 Kosaraju 法を実装しています。
-- `make test` を実行すると、ネイティブ実行、静的・実行時エラーテスト、ランダムテストおよび最大サイズ入力のテストが走ります。測定結果と残っている検証項目は [docs/verification.md](docs/verification.md) を参照してください。
+- [docs/reference.md](docs/reference.md): ユーザー向けの言語リファレンス
+- [examples/reference](examples/reference/README.md): 文法と標準 API の実行可能なコード集（`make test-examples` で一括検証）
+- [SPEC.md](SPEC.md): 言語の規範仕様書
+- [CHANGELOG.md](CHANGELOG.md) / [docs/verification.md](docs/verification.md): 変更履歴と検証・ベンチマーク結果
+- [examples](examples): 競技プログラミング（ABC478 C / E）の解答例（E 問題は通常の言語機能のみで反復版 Kosaraju 法を実装）
