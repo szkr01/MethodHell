@@ -105,13 +105,13 @@ function stopWorker(){if(worker){worker.terminate();worker=null;}clearTimeout(ti
 function showPlayground(){
     stopWorker();draft??=defaultDraft();
     const options=[['言語の実例',x=>x.kind==='example'],['競技プログラミング',x=>x.kind==='contest'],['実行時エラー例',x=>x.kind==='runtime'],['静的エラー例（ネイティブで検証）',x=>x.kind==='compile']].map(([name,f])=>'<optgroup label="'+name+'">'+data.examples.filter(f).map(x=>'<option value="'+attr(x.id)+'"'+(x.id===selected?' selected':'')+'>'+escape(x.title)+'</option>').join('')+'</optgroup>').join('');
-    main.innerHTML='<section class="playground"><div class="playground-head"><div><h1>Playground</h1><p>Method Hell のコードを編集して、標準入力と実行結果を確認できます。</p></div><a class="button compact outline" href="#examples">コード集を見る ↗</a></div>'+
+    main.innerHTML='<section class="playground" aria-label="Playground">'+
         '<div class="playground-toolbar"><select id="example-select" aria-label="サンプルを選択"><option value=""'+(!selected?' selected':'')+'>カスタムコード</option>'+options+'</select><button id="run" class="button primary">▶ 実行 <span class="shortcut">Ctrl Enter</span></button><button id="stop" class="button outline" disabled>■ 停止</button><div class="toolbar-spacer"></div><button class="button compact outline" id="reset">リセット</button><button class="button compact outline" id="copy-source">コピー</button><button class="button compact outline" id="download">.hell を保存</button></div>'+
-        '<div class="workbench"><div class="editor-pane"><div class="pane-head"><strong class="filename">main.hell</strong><span>Method Hell</span></div><div class="editor"><pre class="gutter" id="line-numbers" aria-hidden="true"></pre><div class="code-stack"><pre id="highlight" aria-hidden="true"></pre><textarea id="source" aria-label="Method Hell ソースコード" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea></div></div><div class="panel-footer"><span id="code-size"></span><span>UTF-8 · LF</span></div></div>'+
+        '<div class="workbench"><div class="editor-pane"><div class="pane-head"><strong class="filename">main.hell</strong><span>Method Hell</span></div><div class="editor"><pre class="gutter" id="line-numbers" aria-hidden="true"><span></span></pre><div class="code-stack"><pre id="highlight" aria-hidden="true"><span></span></pre><textarea id="source" aria-label="Method Hell ソースコード" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea></div></div><div class="panel-footer"><span id="code-size"></span><span>UTF-8 · LF</span></div></div>'+
         '<div class="console-pane"><div class="pane-head"><strong>入出力</strong><span id="status" class="status"><span class="status-dot"></span><span>待機中</span></span></div><div class="stdin-section"><div class="console-label"><span>標準入力</span><button id="clear-input" class="button compact">クリア</button></div><textarea id="stdin" aria-label="標準入力" spellcheck="false" placeholder="入力データを記述…"></textarea></div><div class="console-output"><div class="console-label"><span>標準出力 / エラー</span><button id="copy-output" class="button compact">コピー</button></div><pre id="output" class="empty" aria-live="polite">実行すると結果が表示されます。</pre></div><div class="panel-footer"><span id="elapsed">—</span><span>ブラウザ実行系</span></div></div></div>'+
         '<p class="playground-note">ブラウザ用のASTインタープリタで実行しています。ネイティブの <a href="#spec-14">hellc</a> とは異なり、静的な領域寿命検査・未評価分岐の型検査は行いません。実行時間・配列サイズ・出力の上限があります。</p></section>';
-    const source=$('#source'),input=$('#stdin'),numbers=$('#line-numbers'),pre=$('#highlight'),output=$('#output'),runBtn=$('#run'),stopBtn=$('#stop'),status=$('#status');source.value=draft.source;input.value=draft.input;
-    function syncScroll(){pre.scrollTop=source.scrollTop;pre.scrollLeft=source.scrollLeft;numbers.scrollTop=source.scrollTop;}
+    const source=$('#source'),input=$('#stdin'),numbers=$('#line-numbers>span'),pre=$('#highlight>span'),output=$('#output'),runBtn=$('#run'),stopBtn=$('#stop'),status=$('#status');source.value=draft.source;input.value=draft.input;
+    function syncScroll(){pre.style.transform='translate('+(-source.scrollLeft)+'px,'+(-source.scrollTop)+'px)';numbers.style.transform='translateY('+(-source.scrollTop)+'px)';}
     function sync(){draft.source=source.value;const lines=source.value.split('\n').length;pre.innerHTML=highlight(source.value)+'\n';numbers.textContent=Array.from({length:lines},(_,i)=>i+1).join('\n')+'\n';$('#code-size').textContent=lines+' 行 · '+new TextEncoder().encode(source.value).length+' bytes';syncScroll();}
     source.oninput=sync;source.onscroll=syncScroll;input.oninput=()=>draft.input=input.value;sync();
     function state(kind,label){status.className='status '+kind;status.querySelector('span:last-child').textContent=label;}
@@ -137,7 +137,7 @@ function route(){
     const [id,anchor]=location.hash.slice(1).split('~');const next=id||'overview';
     if(next!==currentRoute||!anchor){
         if(currentRoute==='playground'&&next!=='playground')stopWorker();
-        currentRoute=next;codeBlocks=[];main._execute=null;
+        currentRoute=next;codeBlocks=[];main._execute=null;main.classList.toggle('playground-view',next==='playground');
         if(next==='overview')overview();
         else if(next==='playground')showPlayground();
         else if(next==='examples')showExamples();
