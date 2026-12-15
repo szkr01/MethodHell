@@ -47,3 +47,13 @@
 
 #### Verification
 - Browser interpreter: all 24 positive reference examples, five runtime-error examples, all six ABC478 C/E samples and two invalid programs passed under Node.js.
+
+#### Changed
+- Replace playground cards and centered content with a full-window, edge-to-edge split editor and I/O workspace, preserving the red theme and responsive stacked layout.
+
+#### Fixed
+- Remove the editor focus box, constrain workspace and pane heights to the available viewport, and keep code, line numbers, input and output scrolling inside their own panes.
+- Synchronize syntax highlighting and line numbers directly with source scroll offsets, including long lines and long documents.
+
+#### Verification
+- Site build, JavaScript syntax check, all existing 24 reference programs, five runtime-error examples, six ABC478 samples and two invalid programs passed.
