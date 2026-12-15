@@ -12,7 +12,7 @@ Hell.stdin().ints().let(input =>
 
 ## Reference and playground
 
-[Language reference and interactive playground](https://szkr01.github.io/MethodHell/) (Japanese), generated directly from the specification and examples. The browser uses a dedicated AST interpreter, not the native C++ compiler; it does not perform static region-lifetime or unexecuted-branch checks.
+[Language reference and interactive playground](https://szkr01.github.io/MethodHell/) (Japanese), generated from the user-facing reference ([docs/reference.md](docs/reference.md)) and examples. The browser uses a dedicated AST interpreter, not the native C++ compiler; it does not perform static region-lifetime or unexecuted-branch checks.
 
 Preview locally (Python 3; Node.js for tests):
 

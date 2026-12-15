@@ -5,7 +5,7 @@ on:
     paths:
       - 'site/**'
       - 'scripts/build_site.py'
-      - 'SPEC.md'
+      - 'docs/reference.md'
       - 'examples/**'
       - 'tests/test_site.mjs'
       - '.github/workflows/pages.yml'
