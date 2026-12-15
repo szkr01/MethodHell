@@ -88,3 +88,11 @@
 
 #### Verification
 - Site build, exact embedded PNG validation, both published assets, and all site tests passed.
+
+#### Changed
+- Separate the user-facing Japanese web reference into `docs/reference.md` instead of generating Pages directly from `SPEC.md`, and rewrite user-facing Japanese documentation (`docs/reference.md`, `examples/reference/README.md`, and site UI copy in `site/app.mjs` and `site/index.html`) for clarity while keeping `SPEC.md` untouched.
+- Update `scripts/build_site.py`, `.github/workflows/pages.yml`, `README.md`, and `tests/test_site.mjs` to build, deploy, and verify the 15-chapter user reference.
+
+#### Verification
+- `python scripts/build_site.py`, `node --check site/app.mjs`, and `node tests/test_site.mjs` passed (15 reference chapters, 24 reference programs, 5 runtime errors, 6 contest samples, 2 invalid programs, 20 completion checks, cache-key and completion-menu checks).
+

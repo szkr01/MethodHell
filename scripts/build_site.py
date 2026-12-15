@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the dependency-free GitHub Pages site from the normative spec and examples."""
+"""Build the dependency-free GitHub Pages site from the user-facing reference and examples."""
 from pathlib import Path
 import hashlib
 import json
@@ -14,9 +14,9 @@ for p in (root / "site").iterdir():
     if p.is_file():
         shutil.copyfile(p, dest / p.name)
 
-spec = (root / "SPEC.md").read_text(encoding="utf-8")
-parts = re.split(r"^## (\d+)\. (.+)$", spec, flags=re.M)
-sections = [{"id": f"spec-{parts[i]}", "number": int(parts[i]), "title": parts[i+1],
+reference = (root / "docs/reference.md").read_text(encoding="utf-8")
+parts = re.split(r"^## (\d+)\. (.+)$", reference, flags=re.M)
+sections = [{"id": f"ref-{parts[i]}", "number": int(parts[i]), "title": parts[i+1],
              "markdown": parts[i+2].strip()} for i in range(1, len(parts), 3)]
 
 ref = root / "examples/reference"

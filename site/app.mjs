@@ -59,7 +59,7 @@ function markdown(md){
     return {html:html.join(''),toc};
 }
 function navigation(){
-    const groups=[['言語の基礎',1,5],['制御・メモリ・数値',6,8],['標準機能',9,10],['ユーザー定義とモジュール',11,12],['コンパイラ・適合性',13,18]];
+    const groups=[['言語の基礎',1,5],['制御・メモリ・数値',6,8],['標準機能',9,10],['ユーザー定義とモジュール',11,12],['実行環境と実践',13,15]];
     $('#spec-nav').innerHTML=groups.map(([title,l,r])=>'<div class="nav-group"><div class="nav-title">'+title+'</div>'+data.sections.filter(x=>x.number>=l&&x.number<=r).map(x=>'<a href="#'+x.id+'" data-route="'+x.id+'" class="nav-link"><span class="nav-number">'+x.number+'</span><span>'+escape(x.title)+'</span></a>').join('')+'</div>').join('');
 }
 function docLayout(body,toc=[],route=currentRoute){
@@ -71,12 +71,12 @@ function docLayout(body,toc=[],route=currentRoute){
 function quick(title,description,id){return '<a class="quick-link" href="#'+id+'"><span>'+escape(title)+'<small>'+escape(description)+'</small></span><span>→</span></a>';}
 function overview(){
     const hello='Hell.stdin().ints().let(input =>\n    input.at(0).add(input.at(1)).print()\n)';
-    const body='<div class="eyebrow">Language reference / v1.0</div><h1>Method Hell</h1><p class="lead">メソッドチェーンだけで処理を記述する静的型付け言語。領域ベースのメモリ管理を採用し、GCを持たずにネイティブ x86-64 へコンパイルします。</p>'+
-        '<div class="intro-actions"><a class="button primary" href="#playground">▶ Playground を開く</a><a class="button outline" href="#spec-2">言語仕様を読む</a><a class="button compact" href="'+github+'" target="_blank" rel="noopener">ソースコード ↗</a></div>'+
-        '<h2 id="intro-first">最初のプログラム</h2><p>標準入力の整数を読み取り、最初の2つを足して出力する例です。</p>'+codeBox(hello,'hell','sum.hell')+
+    const body='<div class="eyebrow">Language reference / v1.0</div><h1>Method Hell</h1><p class="lead">メソッドチェーンとラムダ式だけで処理を記述する静的型付け言語です。スコープ単位の領域（リージョン）でメモリを管理し、GC なしで x86-64 ネイティブバイナリへコンパイルできます。</p>'+
+        '<div class="intro-actions"><a class="button primary" href="#playground">▶ Playground を開く</a><a class="button outline" href="#ref-1">リファレンスを読む</a><a class="button compact" href="'+github+'" target="_blank" rel="noopener">ソースコード ↗</a></div>'+
+        '<h2 id="intro-first">最初のプログラム</h2><p>標準入力から整数を読み取り、先頭の 2 つを足して出力する例です。</p>'+codeBox(hello,'hell','sum.hell')+
         '<div class="table-wrap"><table><thead><tr><th>標準入力</th><th>標準出力</th></tr></thead><tbody><tr><td><code>10 20</code></td><td><code>30</code></td></tr></tbody></table></div>'+
-        '<h2 id="intro-concepts">リファレンス</h2><div class="quick-group">'+quick('構文と束縛','リテラル、ラムダ、let、分解パターン','spec-2')+quick('型とメモリモデル','静的型付け、ジェネリック、領域寿命、copy','spec-3')+quick('標準ライブラリ','Array、String、Cell、Option、Result、math、collections','spec-9')+quick('ユーザー定義型・モジュール','Record、関数、メソッド、import / export','spec-11')+quick('コード集','実行可能な言語例と競技プログラミング','examples')+'</div>'+
-        '<h2 id="intro-native">ネイティブコンパイラ</h2><p>C++20のコンパイラは C を経由して Linux ELF64 / Windows PE32+ を生成します。</p>'+codeBox('make\nbuild/hellc run examples/hello.hell\nbuild/hellc build examples/abc478_e.hell --emit-c -o submission.c','sh','terminal')+'<p><a href="#spec-14">コンパイラの契約とCLI →</a></p>';
+        '<h2 id="intro-concepts">リファレンス</h2><div class="quick-group">'+quick('構文と変数束縛','リテラル、ラムダ式、let、分解パターン','ref-2')+quick('型とメモリ管理','静的型付け、ジェネリクス、領域と寿命、copy','ref-3')+quick('組み込み機能と標準モジュール','Array、String、Cell、Option、Result、math、collections','ref-9')+quick('ユーザー定義型とモジュール','Record、関数、メソッド、import / export','ref-11')+quick('コード集','実行可能なサンプルと競技プログラミングの実例','examples')+'</div>'+
+        '<h2 id="intro-native">ネイティブコンパイラ</h2><p>C++20 で実装されたコンパイラが、C コードを経由して Linux ELF64 / Windows PE32+ の実行ファイルを生成します。</p>'+codeBox('make\nbuild/hellc run examples/hello.hell\nbuild/hellc build examples/abc478_e.hell --emit-c -o submission.c','sh','terminal')+'<p><a href="#ref-14">コンパイラと CLI の使い方 →</a></p>';
     docLayout(body,[{id:'intro-first',title:'最初のプログラム'},{id:'intro-concepts',title:'リファレンス'},{id:'intro-native',title:'ネイティブコンパイラ'}]);
     // A runnable snippet on the introduction should include its sample input.
     const tryBtn=main.querySelector('[data-try-code]');if(tryBtn)tryBtn.onclick=()=>openCode(hello,'10 20\n');
@@ -88,11 +88,11 @@ function showSpec(section){
     if(prev)links+=quick('← '+prev.title,'前の章',prev.id);
     if(next)links+=quick(next.title,'次の章',next.id);
     links+='</div>';
-    const body='<div class="eyebrow">言語仕様 / '+section.number+'</div><h1>'+escape(section.title)+'</h1>'+result.html+links;
+    const body='<div class="eyebrow">リファレンス / 第 '+section.number+' 章</div><h1>'+escape(section.title)+'</h1>'+result.html+links;
     docLayout(body,result.toc);
 }
 function showExamples(){
-    const body='<div class="eyebrow">実行可能なサンプル</div><h1>コード集</h1><p class="lead">文法・型・標準APIの実例をPlaygroundへ読み込めます。エラー例はネイティブコンパイラの期待する失敗を記録しています。</p><div class="filter-box"><input id="example-filter" type="search" placeholder="例を検索…"></div><div id="example-list"></div>';
+    const body='<div class="eyebrow">実行可能なサンプル</div><h1>コード集</h1><p class="lead">文法・型・標準 API の実例をそのまま Playground へ読み込んで試せます。エラー例には、コンパイル時や実行時にエラーとなるサンプルをまとめています。</p><div class="filter-box"><input id="example-filter" type="search" placeholder="例を検索…"></div><div id="example-list"></div>';
     docLayout(body,[{id:'samples-normal',title:'正常系'},{id:'samples-contest',title:'競技プログラミング'},{id:'samples-negative',title:'エラー例'}]);
     function render(query=''){
         const groups=[['samples-normal','正常系',x=>x.kind==='example'],['samples-contest','競技プログラミング',x=>x.kind==='contest'],['samples-negative','エラー例',x=>['compile','runtime'].includes(x.kind)]];
@@ -254,9 +254,9 @@ function showSearch(){
 }
 function results(q){
     q=q.toLowerCase().trim();let items=[];
-    if(!q){items=[{title:'Playground',detail:'ブラウザで実行する',id:'playground'},{title:'コード集',detail:'実際のMethod Hellソース',id:'examples'},{title:'言語仕様',detail:'字句・構文',id:'spec-2'}];}
+    if(!q){items=[{title:'Playground',detail:'ブラウザ上でコードを実行する',id:'playground'},{title:'コード集',detail:'実行可能な Method Hell のサンプル一覧',id:'examples'},{title:'リファレンス',detail:'字句と構文から読み始める',id:'ref-2'}];}
     else {
-        for(const s of data.sections){const body=s.markdown,low=body.toLowerCase(),j=low.indexOf(q);if(s.title.toLowerCase().includes(q)||j>=0){const detail=j>=0?body.slice(Math.max(0,j-35),j+90).replace(/\s+/g,' '):'言語仕様';items.push({title:s.number+'. '+s.title,detail,id:s.id,rank:s.title.toLowerCase().includes(q)?0:1});}}
+        for(const s of data.sections){const body=s.markdown,low=body.toLowerCase(),j=low.indexOf(q);if(s.title.toLowerCase().includes(q)||j>=0){const detail=j>=0?body.slice(Math.max(0,j-35),j+90).replace(/\s+/g,' '):'リファレンス';items.push({title:s.number+'. '+s.title,detail,id:s.id,rank:s.title.toLowerCase().includes(q)?0:1});}}
         for(const e of data.examples)if((e.title+' '+e.description+' '+e.source).toLowerCase().includes(q))items.push({title:e.title,detail:e.path,example:e.id,rank:e.title.toLowerCase().includes(q)?0:2});
         items.sort((a,b)=>a.rank-b.rank);
     }

@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {run} from '../site/engine.mjs';
 
 const {sections, examples, libraries} = JSON.parse(readFileSync(new URL('../build/site/content.json', import.meta.url), 'utf8'));
-assert.equal(sections.length, 18);
+assert.equal(sections.length, 15);
 assert.equal(Object.keys(libraries).length, 2);
 const normal = examples.filter(x => x.kind === 'example');
 assert.equal(normal.length, 24);
@@ -38,7 +38,7 @@ for (const input of [e.input, '15 20\n0 9 8\n1 6 1\n0 6 8\n0 11 1\n0 4 2\n1 11 1
 assert.equal(run(e.source, '1 1\n1 1 1\n', libraries).output, 'No\n');
 assert.equal(run('globalThis.alert("x")', '', libraries).ok, false);
 assert.equal(run('Hell.value(1).notAMethod()', '', libraries).ok, false);
-console.log('Site: 18 chapters, 24 reference programs, 5 runtime errors, 6 contest samples, 2 invalid programs passed.');
+console.log('Site: 15 chapters, 24 reference programs, 5 runtime errors, 6 contest samples, 2 invalid programs passed.');
 
 const {complete} = await import('../site/completion.mjs');
 const suggest = (source, expected, back=0, cursor=source.length) => {
