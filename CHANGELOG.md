@@ -39,3 +39,11 @@
 
 #### Verification
 - All 24 reference programs, 12 intentional static errors and 5 intentional runtime errors passed locally on Linux x86-64, along with the existing 88 language cases and 610 ABC478 C/E integration cases.
+
+#### Added
+- Publish a Japanese GitHub Pages reference generated from SPEC.md, with full-text search, all 43 examples and the two reference modules.
+- Add a responsive red-accented light/dark playground with syntax highlighting, editable stdin, output and errors, example loading, cancellation and source download.
+- Implement an isolated browser AST interpreter and automatic Pages build, verification and deployment. The browser interpreter is not the native compiler and does not implement static region-lifetime or unexecuted-branch type checking.
+
+#### Verification
+- Browser interpreter: all 24 positive reference examples, five runtime-error examples, all six ABC478 C/E samples and two invalid programs passed under Node.js.

@@ -8,6 +8,18 @@ Hell.stdin().ints().let(input =>
 )
 ```
 
+## Reference and playground
+
+[Language reference and interactive playground](https://szkr01.github.io/MethodHell/) (Japanese), generated directly from the specification and examples. The browser uses a dedicated AST interpreter, not the native C++ compiler; it does not perform static region-lifetime or unexecuted-branch checks.
+
+Preview locally (Python 3; Node.js for tests):
+
+```sh
+python3 scripts/build_site.py
+node tests/test_site.mjs
+python3 -m http.server 8000 --directory build/site
+```
+
 ## Build and run
 
 Requires a C++20 GCC or Clang toolchain with 128-bit integer support, and a C11 compiler for native output. Linux x86-64 and MinGW-w64 are the intended platforms. Tests require Python 3.
