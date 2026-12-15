@@ -116,11 +116,11 @@ export function complete(source,cursor,libraries={}) {
                 if(j>=0)names.push(...t.slice(j+1,i).filter(x=>/^[A-Za-z_]\w*$/.test(x)));
             }
         }
-        return [...new Set(names)].filter(n=>n.startsWith(prefix)&&n!==prefix).map(name=>({name,suffix:name.slice(prefix.length),back:0}));
+        return [...new Set(names)].filter(n=>n.startsWith(prefix)&&n!==prefix).map(name=>({name,suffix:name.slice(prefix.length),back:0,kind:'symbol'}));
     } else return [];
     const hasParen=/^\s*\(/.test(after), seen=new Set();
     return candidates.filter(c=>c.name.startsWith(prefix)&&!seen.has(c.name)&&seen.add(c.name)).map(c=>({
-        name:c.name,
+        name:c.name,kind:'method',arity:c.arity,
         suffix:c.name.slice(prefix.length)+(hasParen?'':'()'),
         back:hasParen||!c.arity?0:1,
     })).filter(c=>c.suffix);

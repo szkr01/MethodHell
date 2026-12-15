@@ -71,3 +71,9 @@ assert(buildFile('index.html').includes('style.css?v='+version));
 for (const name of ['completion.mjs','worker.mjs','content.json']) assert(buildFile('app.mjs').includes(name+'?v='+version));
 assert(buildFile('worker.mjs').includes('engine.mjs?v='+version));
 console.log('Pages: all entrypoints and dependencies receive one deterministic cache key.');
+
+const menuChoices = complete('Hell.stdin().in', 'Hell.stdin().in'.length, libraries);
+assert.deepEqual(menuChoices.map(c=>[c.name,c.kind,c.arity]), [['int','method',0],['ints','method',0]]);
+assert.equal(complete('He',2,libraries)[0].kind,'symbol');
+assert.equal(complete('Hell.range(0,2).ma','Hell.range(0,2).ma'.length,libraries)[0].arity,1);
+console.log('Completion menu: labels, method signatures and symbol metadata passed.');

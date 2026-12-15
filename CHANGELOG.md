@@ -70,3 +70,9 @@
 
 #### Fixed
 - Version Pages entrypoints and their static dependencies with a content-derived cache key, so deployment updates cannot silently reuse the previous cached JavaScript or CSS.
+
+#### Added
+- Display a scrollable, cursor-anchored completion menu alongside inline ghost text, with method/symbol labels, Up/Down selection, Enter/Tab acceptance, mouse selection, and Escape dismissal. Keep the menu within the viewport and reposition it for editor scrolling and resizing.
+
+#### Verification
+- Site build, JavaScript syntax, all existing interpreter and completion tests, cache-key checks, and completion-menu metadata tests passed.

@@ -154,8 +154,17 @@ pre code{font:inherit}
 .status.error .status-dot{background:var(--error)}
 .status.running .status-dot{background:var(--accent)}
 .completion-ghost{color:var(--tertiary);opacity:.7}
-#accept-completion{color:var(--tertiary);height:24px;overflow:hidden;text-overflow:ellipsis;font-size:11px}
-#accept-completion[hidden]{display:none}
+#completion-popup{position:fixed;z-index:6;display:flex;flex-direction:column;width:min(330px,calc(100vw - 16px));max-height:264px;background:var(--layer2);border:.5px solid var(--l4);border-radius:8px;box-shadow:var(--shadow);padding:3px;overflow:hidden}
+#completion-popup[hidden]{display:none}
+#completion-list{position:relative;overflow:auto;min-height:0;overscroll-behavior:contain}
+.completion-option{display:flex;align-items:baseline;gap:6px;height:25px;padding:0 6px;line-height:25px;font:13px/25px var(--mono);border-radius:4px;cursor:pointer;white-space:nowrap;overflow:hidden}
+.completion-symbol{width:14px;flex:none;color:var(--tertiary);text-align:center}
+.completion-name{color:var(--accent);overflow:hidden;text-overflow:ellipsis}
+.completion-signature{color:var(--tertiary)}
+.completion-option[aria-selected=true]{background:var(--accent-soft)}
+.completion-option[aria-selected=true] .completion-name{font-weight:600}
+.completion-option:hover:not([aria-selected=true]){background:var(--hover)}
+.completion-keys{flex:none;display:flex;align-items:center;justify-content:space-between;gap:5px;border-top:.5px solid var(--l2);color:var(--tertiary);font-size:10px;line-height:20px;padding:2px 5px;white-space:nowrap}
 #search-dialog{width:min(540px,calc(100% - 32px));margin:100px auto auto;border:0;padding:0;background:var(--surface);box-shadow:var(--shadow);border-radius:16px;color:var(--text);max-height:min(600px,calc(100dvh - 130px))}
 #search-dialog::backdrop{background:rgba(0,0,0,.38)}
 .search-field{display:flex;align-items:center;gap:8px;padding:10px;border-bottom:.5px solid var(--l2)}
