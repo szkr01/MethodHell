@@ -57,3 +57,13 @@
 
 #### Verification
 - Site build, JavaScript syntax check, all existing 24 reference programs, five runtime-error examples, six ABC478 samples and two invalid programs passed.
+
+#### Added
+- Add draggable, keyboard-adjustable splitters between the editor and console and between stdin and stdout, with responsive orientation on narrow screens.
+- Add local inline ghost-text completion for Method Hell namespaces, built-in methods, common receiver/binding types, declared functions and Record members. Tab accepts, Escape dismisses, and Alt+Arrow cycles candidates.
+
+#### Changed
+- Remove the playground's explanatory footer; retain browser-runtime details in the repository README.
+
+#### Verification
+- Site build and JavaScript syntax checks passed; all previous browser interpreter checks and 20 completion checks passed. Completion uses tolerant syntax heuristics, not the native compiler's full type checker.
