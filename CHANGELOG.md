@@ -29,3 +29,13 @@
 - Linux x86-64: 46 positive, 19 static-error, 23 runtime-error language tests; module and standalone generated-C checks passed.
 - ABC478 C/E: all six samples, 600 randomized oracle checks, and four N=200,000 cases passed; generated C passed ASan/UBSan on samples and a maximum-size E case (LeakSanitizer disabled).
 - Record benchmark results and remaining validation limitations in docs/verification.md. Linux and Windows GitHub Actions passed (native ELF64 and PE32+ execution). Cross-compilation and actual judge submission are not yet verified.
+
+#### Added
+- Add `examples/reference/`: 24 independently executable examples covering language notation, all core and standard-module APIs, two import-only modules, and 17 intentional error examples, with a Japanese index.
+- Add output/error checks for the reference collection to Make and Linux/Windows CI.
+
+#### Fixed
+- Parenthesize Float literals in generated C so negating a negative literal and subtracting a negative literal cannot form an unintended decrement token.
+
+#### Verification
+- All 24 reference programs, 12 intentional static errors and 5 intentional runtime errors passed locally on Linux x86-64, along with the existing 88 language cases and 610 ABC478 C/E integration cases.

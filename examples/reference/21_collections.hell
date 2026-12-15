@@ -1,0 +1,20 @@
+// stdout: "[1, 2, 2, 3, 4]\n[4, 2, 3, 2, 1]\n[1, 2, 2, 3, 4]\n1\n3\n[4, 3, 2, 2, 1]\n[4, 3, 2, 2, 1]\n[4, 3, 2, 2, 1]\n[a, b, z]\n[(1, b), (2, a), (2, c)]\n"
+// sorted は新規、sort は破壊的。By は比較関数を指定する。
+Hell.value([4, 2, 3, 2, 1]).let(a =>
+    Hell.values(
+        Hell.import("collections").sorted(a).print(),
+        a.print(),
+        Hell.import("collections").sort(a).print(),
+        Hell.import("collections").lowerBound(a, 2).print(),
+        Hell.import("collections").upperBound(a, 2).print(),
+        Hell.import("collections").sortedBy(a, (x, y) => x.gt(y)).print(),
+        Hell.import("collections").sortBy(a, (x, y) => x.gt(y)).print(),
+        a.print(),
+        Hell.import("collections").sorted(["z", "a", "b"]).print(),
+        // 同じキーの順序は保存される（安定ソート）。
+        Hell.import("collections").sortedBy(
+            [Hell.values(2, "a"), Hell.values(1, "b"), Hell.values(2, "c")],
+            (x, y) => x.at(0).lt(y.at(0))
+        ).print(),
+    )
+)

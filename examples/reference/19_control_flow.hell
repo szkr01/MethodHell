@@ -1,0 +1,19 @@
+// stdout: "16\n15\n3\n3\n6\n9\n"
+// 状態付き while と、副作用を使う Hell.while。
+// 固定長 Tuple を状態に使うと、反復で領域を増やさずに済む。
+Hell.values(
+    1.while(x => x.lt(10), x => x.mul(2)).print(),
+    Hell.values(1, 0).while(
+        state => state.at(0).le(5),
+        state => Hell.values(state.at(0).add(1), state.at(1).add(state.at(0)))
+    ).at(1).print(),
+    Hell.cell(0).let(i =>
+        Hell.while(
+            () => i.get().lt(3),
+            () => i.set(i.get().add(1))
+        ).let(_ => i.get().print())
+    ),
+    Hell.range(1, 10).forEach(n =>
+        n.mod(3).eq(0).then(() => n.print())
+    ),
+)

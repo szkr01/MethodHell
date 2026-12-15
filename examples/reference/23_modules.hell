@@ -1,0 +1,14 @@
+// stdout: "25\n12\n8\nlib.geometry.Rectangle{width: 2, height: 3}\n"
+// lib.geometry は lib/geometry.hell を参照する。
+// 公開型は修飾名で使用し、関数は Hell.import で解決する。
+Hell.module()
+    .function("area", ["lib.geometry.Rectangle"], "Int", r => r.area())
+    .function("fromTypeOnly", ["lib.measure.Length"], "Int", v => v.value())
+    .run(() =>
+        Hell.values(
+            Hell.import("lib.geometry").square(5).area().print(),
+            Hell.local().area(Hell.new("lib.geometry.Rectangle", 3, 4)).print(),
+            Hell.local().fromTypeOnly(Hell.new("lib.measure.Length", 8)).print(),
+            Hell.new("lib.geometry.Rectangle", 2, 3).print(),
+        )
+    )

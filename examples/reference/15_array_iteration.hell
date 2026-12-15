@@ -1,0 +1,18 @@
+// stdout: "1\n2\n3\n4\n5\n[1, 4, 9, 16, 25]\n[1, 2, 3, 4, 5]\n[2, 4]\n15\ntrue\ntrue\nSome(4)\nNone\n1 / 2 / 3 / 4 / 5\nfalse\ntrue\n"
+// forEach, map, filter, fold, any, all, find と内容比較。
+Hell.range(1, 6).let(a =>
+    Hell.values(
+        a.forEach(x => x.print()),
+        a.map(x => x.mul(x)).print(),
+        a.map(x => x.toString()).print(), // 要素の型を変更できる
+        a.filter(x => x.mod(2).eq(0)).print(),
+        a.fold(0, (sum, x) => sum.add(x)).print(),
+        a.any(x => x.eq(3)).print(),
+        a.all(x => x.gt(0)).print(),
+        a.find(x => x.gt(3)).print(),
+        a.find(x => x.gt(10)).print(),
+        a.join(" / ").print(),
+        a.eq(a.copy()).print(), // ハンドルの同一性
+        a.equalsContent(a.copy()).print(), // 要素の内容
+    )
+)

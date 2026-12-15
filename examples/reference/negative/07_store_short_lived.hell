@@ -1,0 +1,5 @@
+// error: compile
+// 短寿命な配列を長寿命な配列に保存できない。
+Hell.empty("Array<Int>").let(parent =>
+    Hell.value([1, 2]).let(child => parent.push(child).len())
+)

@@ -1,0 +1,31 @@
+// stdout: "Point{x: 3, y: 4}\n25\nPoint{x: 5, y: 3}\nPoint{x: 10, y: 4}\ntrue\n144\n[]\n18446744073709551615\n170141183460469231731687303715884105727\n7\n"
+// 宣言チェーンとプログラムのエントリポイント。
+Hell.module()
+    .record("Point", [["x", "Int"], ["y", "Int"]])
+    .method("Point", "norm2", [], "Int", self =>
+        self.x().mul(self.x()).add(self.y().mul(self.y()))
+    )
+    .method("Point", "move", ["Int", "Int"], "Point", (self, dx, dy) =>
+        Hell.new("Point", self.x().add(dx), self.y().add(dy))
+    )
+    .function("square", ["Int"], "Int", x => x.mul(x))
+    .function("emptyInts", [], "Array<Int>", () => []) // 文脈付き空配列
+    .function("unsigned", ["UInt"], "UInt", x => x)
+    .function("wide", ["Int128"], "Int128", x => x)
+    .function("stop", [], "Never", () => Hell.panic("not reached"))
+    .run(() =>
+        Hell.new("Point", 3, 4).let(p =>
+            Hell.values(
+                p.print(),
+                p.norm2().print(),
+                p.move(2, -1).print(),
+                p.with("x", 10).print(),
+                p.eq(Hell.new("Point", 3, 4)).print(),
+                Hell.local().square(12).print(),
+                Hell.local().emptyInts().print(),
+                Hell.local().unsigned(18446744073709551615).print(),
+                Hell.local().wide(170141183460469231731687303715884105727).print(),
+                true.ifElse(() => 7, () => Hell.local().stop()).print(),
+            )
+        )
+    )

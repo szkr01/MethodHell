@@ -1,0 +1,21 @@
+// stdout: "(true, false, 3, 3, Some(6), 3)\n(false, true, 9, None, none)\n(true, false, 7, Ok(8), 7)\n(false, true, bad, Err(bad), bad)\n42\n"
+// Option は Some/None、Result は Ok/Err。match は選択した枝のみ実行。
+Hell.values(
+    Hell.some(3).let(o =>
+        Hell.values(o.isSome(), o.isNone(), o.unwrap(), o.unwrapOr(9),
+            o.map(x => x.mul(2)), o.match(x => x.toString(), () => "none")).print()
+    ),
+    Hell.none("Int").let(o =>
+        Hell.values(o.isSome(), o.isNone(), o.unwrapOr(9),
+            o.map(x => x.mul(2)), o.match(x => x.toString(), () => "none")).print()
+    ),
+    Hell.ok("String", 7).let(r =>
+        Hell.values(r.isOk(), r.isErr(), r.unwrap(), r.map(x => x.add(1)),
+            r.match(x => x.toString(), err => err)).print()
+    ),
+    Hell.err("Int", "bad").let(r =>
+        Hell.values(r.isOk(), r.isErr(), r.unwrapErr(), r.map(x => x.add(1)),
+            r.match(x => x.toString(), err => err)).print()
+    ),
+    true.ifElse(() => 42, () => Hell.panic("unreachable")).print(),
+)

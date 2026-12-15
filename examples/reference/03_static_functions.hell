@@ -1,0 +1,13 @@
+// stdout: "3\n4\n12\n[11, 12, 13]\n20\n"
+// ラムダは静的関数。直接 f(x) ではなく f.call(x)。
+Hell.value((x, y) => x.add(y)).let(add =>
+    Hell.values(
+        add.call(1, 2).print(),
+        add.call(1.5, 2.5).print(), // 呼び出しごとに具体化
+        (x => x.mul(2)).call(6).print(),
+        10.let(offset => [1, 2, 3].map(x => x.add(offset)).print()),
+        Hell.value((f, x) => f.call(f.call(x))).let(twice =>
+            twice.call(x => x.mul(2), 5).print()
+        ),
+    )
+)

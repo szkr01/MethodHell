@@ -45,3 +45,4 @@ Generated C is self-contained and can be submitted to a judge that accepts C11 w
 The two ABC478 solutions in [examples](examples) are written in Method Hell; the E solution implements iterative Kosaraju using only the ordinary language features.
 Run `make test` for native execution, static and runtime negative tests, and randomized and full-size problem tests.
 See [docs/verification.md](docs/verification.md) for measured results and outstanding verification work.
+For executable examples of the complete language notation and standard APIs, see [examples/reference](examples/reference/README.md); run them with `make test-examples`.

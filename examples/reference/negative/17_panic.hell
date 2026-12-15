@@ -1,0 +1,3 @@
+// error: runtime
+// ユーザーが明示的に異常終了を要求する。
+Hell.panic("intentional failure")

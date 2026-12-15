@@ -1,0 +1,29 @@
+// stdout: "10\nb\nPair<String,Int>{first: x, second: 3}\nPair<Int,Bool>{first: 3, second: true}\n42\n20\n[hello]\n"
+// 型変数、ジェネリック Record、メソッド固有の型変数、静的 Fn 型。
+Hell.module()
+    .record("Pair<$X, $Y>", [["first", "$X"], ["second", "$Y"]])
+    .method("Pair<$X,$Y>", "swap", [], "Pair<$Y,$X>", self =>
+        Hell.new("Pair<$Y,$X>", self.second(), self.first())
+    )
+    .method("Pair<$X,$Y>", "replaceSecond", ["$Z"], "Pair<$X,$Z>", (self, z) =>
+        Hell.new("Pair<$X,$Z>", self.first(), z)
+    )
+    .function("choose", ["Bool", "$T", "$T"], "$T", (b, x, y) =>
+        b.select(x, y)
+    )
+    .function("apply", ["$T", "Fn($T)->$U"], "$U", (x, f) => f.call(x))
+    .function("twice", ["Fn(Int)->Int", "Int"], "Int", (f, x) =>
+        f.call(f.call(x))
+    )
+    .function("one", ["$T"], "Array<$T>", x => Hell.empty("$T").push(x))
+    .run(() =>
+        Hell.values(
+            Hell.local().choose(true, 10, 20).print(),
+            Hell.local().choose(false, "a", "b").print(),
+            Hell.new("Pair<Int, String>", 3, "x").swap().print(),
+            Hell.new("Pair<Int,String>", 3, "x").replaceSecond(true).print(),
+            Hell.local().apply(42, x => x.toString()).print(),
+            5.let(k => Hell.local().twice(x => x.add(k), 10).print()),
+            Hell.local().one("hello").print(),
+        )
+    )

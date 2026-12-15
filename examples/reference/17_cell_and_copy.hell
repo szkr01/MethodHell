@@ -1,0 +1,20 @@
+// stdout: "Cell(20)\n20\ntrue\nCell(30)\n20\n([1, 2], [9, 2], [1, 2])\n"
+// Cell/Array の別名は同じ状態を共有する。copy は独立した複製。
+Hell.values(
+    Hell.cell(10).let(c =>
+        Hell.value(c).let(alias =>
+            Hell.values(
+                alias.set(20).print(),
+                c.get().print(),
+                c.eq(alias).print(),
+                c.copy().set(30).print(),
+                c.get().print(),
+            )
+        )
+    ),
+    Hell.value([1, 2]).let(a =>
+        Hell.values(a, a).copy().let(([left, right]) =>
+            left.set(0, 9).let(_ => Hell.values(a, left, right).print())
+        )
+    ),
+)
