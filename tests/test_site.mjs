@@ -71,7 +71,7 @@ assert(buildFile('index.html').includes('style.css?v='+version));
 assert(buildFile('index.html').includes('href="./icon.svg?v='+version+'"'));
 assert(buildFile('index.html').includes('src="./icon.svg?v='+version+'"'));
 assert.equal(buildFile('icon.svg'),readFileSync(new URL('../site/icon.svg',import.meta.url),'utf8'));
-for (const name of ['completion.mjs','worker.mjs','content.json']) assert(buildFile('app.mjs').includes(name+'?v='+version));
+for (const name of ['completion.mjs','playground-tabs.mjs','worker.mjs','content.json']) assert(buildFile('app.mjs').includes(name+'?v='+version));
 assert(buildFile('worker.mjs').includes('engine.mjs?v='+version));
 console.log('Pages: all entrypoints and dependencies receive one deterministic cache key.');
 
@@ -80,3 +80,26 @@ assert.deepEqual(menuChoices.map(c=>[c.name,c.kind,c.arity]), [['int','method',0
 assert.equal(complete('He',2,libraries)[0].kind,'symbol');
 assert.equal(complete('Hell.range(0,2).ma','Hell.range(0,2).ma'.length,libraries)[0].arity,1);
 console.log('Completion menu: labels, method signatures and symbol metadata passed.');
+
+
+const {ProgramTabs} = await import('../site/playground-tabs.mjs');
+const programs = new ProgramTabs();
+const first = programs.openExample(examples.find(x=>x.id==='12_io'));
+first.source='my edited program';first.input='42';first.view={start:5,end:9};first.result={kind:'success',value:'42'};
+const second = programs.newProgram();
+assert.equal(second.source,'');assert.equal(second.input,'');assert.equal(second.name,'untitled-1.hell');
+second.source='other edits';second.input='other input';
+const sample = programs.openExample(c);
+assert.equal(sample.name,'abc478_c.hell');
+assert.deepEqual(programs.tabs,[first,second,sample]);
+assert.equal(programs.openExample(examples.find(x=>x.id==='12_io')),first);
+assert.equal(first.source,'my edited program');assert.equal(first.input,'42');assert.equal(first.result.value,'42');assert.deepEqual(first.view,{start:5,end:9});
+const snippet = programs.openCode('snippet','stdin');
+assert.deepEqual(programs.tabs,[first,snippet,second,sample]);
+assert.equal(programs.active,snippet);
+programs.close(second);assert.equal(programs.active,snippet);
+programs.close(snippet);assert.equal(programs.active,sample);
+programs.reset();assert.equal(sample.source,c.source);assert.equal(sample.input,c.input);
+programs.close(sample);assert.equal(programs.active,first);
+programs.close(first);assert.equal(programs.tabs.length,1);assert.equal(programs.active.name,'untitled-2.hell');assert.equal(programs.active.source,'');
+console.log('Playground tabs: adjacent insertion, duplicate sample activation, independent draft/input/result/view, reset and close passed.');

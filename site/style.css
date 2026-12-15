@@ -126,8 +126,18 @@ pre code{font:inherit}
 .console-body .resize-handle::after{inset:50% 0 auto 0;border-left:0;border-top:.5px solid var(--l3)}
 .pane-head{height:36px;padding:0 12px;border-bottom:.5px solid var(--l2);display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;color:var(--secondary);font-size:12px;background:var(--page)}
 .pane-head strong{font-weight:600;color:var(--text);font-size:12px}
-.editor-pane .pane-head{padding-left:0}
-.pane-head .filename{font-family:var(--mono);font-size:12px;align-self:stretch;display:flex;align-items:center;padding:0 16px;background:var(--code);border-top:2px solid var(--accent);border-right:.5px solid var(--l2)}
+.editor-tabbar{height:36px;display:flex;align-items:stretch;flex:none;min-width:0;background:var(--page);border-bottom:.5px solid var(--l2)}
+.editor-tabs{display:flex;align-items:stretch;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.editor-tab{display:flex;align-items:center;flex:none;border-right:.5px solid var(--l2);border-top:2px solid transparent;color:var(--secondary);background:var(--page)}
+.editor-tab.active{border-top-color:var(--accent);background:var(--code);color:var(--text)}
+.editor-tab:hover:not(.active){background:var(--hover)}
+.tab-name,.tab-close,.tab-new{border:0;background:transparent;border-radius:0;line-height:1;color:inherit}
+.tab-name{height:100%;font:12px var(--mono);padding:0 6px 0 12px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab-close,.tab-new{width:26px;height:26px;flex:none;font-size:17px;display:grid;place-items:center;color:var(--tertiary)}
+.tab-close{margin-right:4px;border-radius:4px}
+.tab-new{height:35px;width:32px;font-size:20px}
+.tab-close:hover,.tab-new:hover{background:var(--hover);color:var(--text)}
+.tab-name:focus-visible,.tab-close:focus-visible,.tab-new:focus-visible{outline-offset:-2px}
 .editor{position:relative;display:flex;background:var(--code);flex:1;min-height:0;overflow:hidden}
 .gutter{width:48px;flex:none;height:100%;min-height:0;padding:10px 8px;margin:0;text-align:right;overflow:hidden;font:13px/23px var(--mono);color:var(--tertiary);user-select:none;background:var(--code)}
 .code-stack{position:relative;min-width:0;min-height:0;flex:1;overflow:hidden}
