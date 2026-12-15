@@ -63,3 +63,11 @@ for (const source of ['// Hell.st', '/* Hell.st', '"Hell.st', 'Hell.stdin().bogu
 assert.equal(complete('Hell.stdin().in', 'Hell.stdin().in'.length, libraries).length, 2);
 assert.equal(complete('Hell.stdin', 'Hell.st'.length, libraries).length, 0);
 console.log('Completion: 20 namespace, type, binding, declaration, partial-token and suppression checks passed.');
+
+const buildFile = name => readFileSync(new URL('../build/site/'+name, import.meta.url), 'utf8');
+const version = buildFile('index.html').match(/app\.mjs\?v=([a-f0-9]{16})/)?.[1];
+assert(version);
+assert(buildFile('index.html').includes('style.css?v='+version));
+for (const name of ['completion.mjs','worker.mjs','content.json']) assert(buildFile('app.mjs').includes(name+'?v='+version));
+assert(buildFile('worker.mjs').includes('engine.mjs?v='+version));
+console.log('Pages: all entrypoints and dependencies receive one deterministic cache key.');
