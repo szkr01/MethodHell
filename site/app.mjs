@@ -1,6 +1,9 @@
+import {complete} from './completion.mjs';
 const $ = selector => document.querySelector(selector);
 const main = $('#main'), sidebar = $('#sidebar');
 let data, currentRoute = '', selected = '12_io', draft = null, worker = null, timer = null, toastTimer = null;
+const splitSizes = {horizontal:2/3, vertical:0.57, io:0.32};
+const narrow = matchMedia('(max-width:680px)');
 const github = 'https://github.com/szkr01/MethodHell';
 const escape = value => String(value).replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const attr = escape;
@@ -102,18 +105,76 @@ function openCode(source,input=''){selected='';draft={source,input};if(currentRo
 function openExample(id){const e=data.examples.find(x=>x.id===id);if(!e)return;selected=id;draft={source:e.source,input:e.input};if(currentRoute==='playground')showPlayground();else location.hash='playground';}
 function defaultDraft(){const e=data.examples.find(x=>x.id===selected)||data.examples.find(x=>x.id==='12_io');return {source:e.source,input:e.input};}
 function stopWorker(){if(worker){worker.terminate();worker=null;}clearTimeout(timer);timer=null;}
+function bindSplitter(handle, container, kind) {
+    const axis=()=>kind==='io'||narrow.matches?'vertical':'horizontal';
+    const key=()=>kind==='io'?'io':axis();
+    function update(value=splitSizes[key()]) {
+        value=Math.min(.85,Math.max(.15,value));splitSizes[key()]=value;
+        container.style.setProperty('--split-first',value+'fr');
+        container.style.setProperty('--split-second',(1-value)+'fr');
+        handle.setAttribute('aria-orientation',axis()==='horizontal'?'vertical':'horizontal');
+        handle.setAttribute('aria-valuenow',Math.round(value*100));
+    }
+    handle.onpointerdown=e=>{
+        if(e.button!==0)return;
+        e.preventDefault();handle.setPointerCapture(e.pointerId);handle.classList.add('dragging');
+    };
+    handle.onpointermove=e=>{
+        if(!handle.hasPointerCapture(e.pointerId))return;
+        const r=container.getBoundingClientRect(),horizontal=axis()==='horizontal';
+        update(horizontal?(e.clientX-r.left)/r.width:(e.clientY-r.top)/r.height);
+    };
+    handle.onlostpointercapture=()=>handle.classList.remove('dragging');
+    handle.onkeydown=e=>{
+        const direction=axis()==='horizontal'?['ArrowLeft','ArrowRight']:['ArrowUp','ArrowDown'];
+        if(!direction.includes(e.key)&&!['Home','End'].includes(e.key))return;
+        e.preventDefault();update(e.key==='Home'?.15:e.key==='End'?.85:splitSizes[key()]+(e.key===direction[0]?-.03:.03));
+    };
+    update();
+    return update;
+}
 function showPlayground(){
     stopWorker();draft??=defaultDraft();
     const options=[['言語の実例',x=>x.kind==='example'],['競技プログラミング',x=>x.kind==='contest'],['実行時エラー例',x=>x.kind==='runtime'],['静的エラー例（ネイティブで検証）',x=>x.kind==='compile']].map(([name,f])=>'<optgroup label="'+name+'">'+data.examples.filter(f).map(x=>'<option value="'+attr(x.id)+'"'+(x.id===selected?' selected':'')+'>'+escape(x.title)+'</option>').join('')+'</optgroup>').join('');
     main.innerHTML='<section class="playground" aria-label="Playground">'+
         '<div class="playground-toolbar"><select id="example-select" aria-label="サンプルを選択"><option value=""'+(!selected?' selected':'')+'>カスタムコード</option>'+options+'</select><button id="run" class="button primary">▶ 実行 <span class="shortcut">Ctrl Enter</span></button><button id="stop" class="button outline" disabled>■ 停止</button><div class="toolbar-spacer"></div><button class="button compact outline" id="reset">リセット</button><button class="button compact outline" id="copy-source">コピー</button><button class="button compact outline" id="download">.hell を保存</button></div>'+
-        '<div class="workbench"><div class="editor-pane"><div class="pane-head"><strong class="filename">main.hell</strong><span>Method Hell</span></div><div class="editor"><pre class="gutter" id="line-numbers" aria-hidden="true"><span></span></pre><div class="code-stack"><pre id="highlight" aria-hidden="true"><span></span></pre><textarea id="source" aria-label="Method Hell ソースコード" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea></div></div><div class="panel-footer"><span id="code-size"></span><span>UTF-8 · LF</span></div></div>'+
-        '<div class="console-pane"><div class="pane-head"><strong>入出力</strong><span id="status" class="status"><span class="status-dot"></span><span>待機中</span></span></div><div class="stdin-section"><div class="console-label"><span>標準入力</span><button id="clear-input" class="button compact">クリア</button></div><textarea id="stdin" aria-label="標準入力" spellcheck="false" placeholder="入力データを記述…"></textarea></div><div class="console-output"><div class="console-label"><span>標準出力 / エラー</span><button id="copy-output" class="button compact">コピー</button></div><pre id="output" class="empty" aria-live="polite">実行すると結果が表示されます。</pre></div><div class="panel-footer"><span id="elapsed">—</span><span>ブラウザ実行系</span></div></div></div>'+
-        '<p class="playground-note">ブラウザ用のASTインタープリタで実行しています。ネイティブの <a href="#spec-14">hellc</a> とは異なり、静的な領域寿命検査・未評価分岐の型検査は行いません。実行時間・配列サイズ・出力の上限があります。</p></section>';
+        '<div class="workbench"><div class="editor-pane"><div class="pane-head"><strong class="filename">main.hell</strong><span>Method Hell</span></div><div class="editor"><pre class="gutter" id="line-numbers" aria-hidden="true"><span></span></pre><div class="code-stack"><pre id="highlight" aria-hidden="true"><span></span></pre><textarea id="source" aria-label="Method Hell ソースコード" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea></div></div><div class="panel-footer"><span id="code-size"></span><button id="accept-completion" class="button compact" hidden>Tab で補完 · Esc で取消</button><span>UTF-8 · LF</span></div></div>'+
+        '<div id="workspace-split" class="resize-handle" role="separator" tabindex="0" aria-label="エディタと入出力の境界" aria-valuemin="15" aria-valuemax="85"></div><div class="console-pane"><div class="pane-head"><strong>入出力</strong><span id="status" class="status"><span class="status-dot"></span><span>待機中</span></span></div><div class="console-body"><div class="stdin-section"><div class="console-label"><span>標準入力</span><button id="clear-input" class="button compact">クリア</button></div><textarea id="stdin" aria-label="標準入力" spellcheck="false" placeholder="入力データを記述…"></textarea></div><div id="io-split" class="resize-handle" role="separator" tabindex="0" aria-label="標準入力と標準出力の境界" aria-valuemin="15" aria-valuemax="85"></div><div class="console-output"><div class="console-label"><span>標準出力 / エラー</span><button id="copy-output" class="button compact">コピー</button></div><pre id="output" class="empty" aria-live="polite">実行すると結果が表示されます。</pre></div></div><div class="panel-footer"><span id="elapsed">—</span><span>ブラウザ実行系</span></div></div></div></section>';
     const source=$('#source'),input=$('#stdin'),numbers=$('#line-numbers>span'),pre=$('#highlight>span'),output=$('#output'),runBtn=$('#run'),stopBtn=$('#stop'),status=$('#status');source.value=draft.source;input.value=draft.input;
+    main._resizePlayground=bindSplitter($('#workspace-split'),$('.workbench'),'workspace');bindSplitter($('#io-split'),$('.console-body'),'io');
+    const acceptButton=$('#accept-completion');let suggestions=[],choice=0,composing=false,dismissed=null,lastPosition=-1;
     function syncScroll(){pre.style.transform='translate('+(-source.scrollLeft)+'px,'+(-source.scrollTop)+'px)';numbers.style.transform='translateY('+(-source.scrollTop)+'px)';}
-    function sync(){draft.source=source.value;const lines=source.value.split('\n').length;pre.innerHTML=highlight(source.value)+'\n';numbers.textContent=Array.from({length:lines},(_,i)=>i+1).join('\n')+'\n';$('#code-size').textContent=lines+' 行 · '+new TextEncoder().encode(source.value).length+' bytes';syncScroll();}
-    source.oninput=sync;source.onscroll=syncScroll;input.oninput=()=>draft.input=input.value;sync();
+    function render() {
+        const c=suggestions[choice],pos=source.selectionStart;
+        pre.innerHTML=(c?highlight(source.value.slice(0,pos))+'<span class="completion-ghost">'+escape(c.suffix)+'</span>'+highlight(source.value.slice(pos)):highlight(source.value))+'\n';
+        acceptButton.hidden=!c;
+        acceptButton.textContent=c?'Tab で補完'+(suggestions.length>1?' · '+(choice+1)+'/'+suggestions.length+' (Alt ↑↓)':'')+' · Esc で取消':'';
+        syncScroll();
+    }
+    function updateCompletion(force=false) {
+        const pos=source.selectionStart, moved=pos!==lastPosition;
+        if(moved){dismissed=null;lastPosition=pos;choice=0;}
+        const old=suggestions[choice]?.suffix;
+        suggestions=document.activeElement===source&&!composing&&source.selectionEnd===pos&&dismissed!==pos?complete(source.value,pos,data.libraries):[];
+        if(choice>=suggestions.length)choice=0;
+        if(force||moved||old!==suggestions[choice]?.suffix)render();
+    }
+    function sync(){draft.source=source.value;const lines=source.value.split('\n').length;numbers.textContent=Array.from({length:lines},(_,i)=>i+1).join('\n')+'\n';$('#code-size').textContent=lines+' 行 · '+new TextEncoder().encode(source.value).length+' bytes';dismissed=null;choice=0;updateCompletion(true);}
+    function acceptCompletion(){
+        const c=suggestions[choice];if(!c)return false;
+        const pos=source.selectionStart;source.setRangeText(c.suffix,pos,pos,'end');source.setSelectionRange(pos+c.suffix.length-c.back,pos+c.suffix.length-c.back);source.focus();sync();return true;
+    }
+    source.oninput=sync;source.onscroll=syncScroll;input.oninput=()=>draft.input=input.value;
+    source.onselectionchange=()=>updateCompletion();
+    source.onkeyup=()=>updateCompletion();
+    source.onfocus=()=>updateCompletion();
+    source.onblur=()=>updateCompletion();
+    source.onpointerdown=()=>{if(suggestions.length){suggestions=[];render();}};
+    source.oncompositionstart=()=>{composing=true;updateCompletion();};
+    source.oncompositionend=()=>{composing=false;sync();};
+    acceptButton.onpointerdown=e=>e.preventDefault();
+    acceptButton.onclick=acceptCompletion;
+    sync();
     function state(kind,label){status.className='status '+kind;status.querySelector('span:last-child').textContent=label;}
     function done(kind,label,value,elapsed){stopWorker();runBtn.disabled=false;stopBtn.disabled=true;state(kind,label);output.className=kind==='error'?'failed':'';output.textContent=value||'（出力なし）';$('#elapsed').textContent=elapsed===undefined?'—':elapsed.toFixed(1)+' ms · ブラウザ';}
     function execute(){stopWorker();draft.source=source.value;draft.input=input.value;runBtn.disabled=true;stopBtn.disabled=false;state('running','実行中');output.className='empty';output.textContent='実行しています…';$('#elapsed').textContent='—';
@@ -129,7 +190,12 @@ function showPlayground(){
     $('#copy-source').onclick=()=>copy(source.value);$('#copy-output').onclick=()=>copy(output.textContent);
     $('#clear-input').onclick=()=>{input.value='';draft.input='';};
     $('#download').onclick=()=>{const url=URL.createObjectURL(new Blob([source.value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='main.hell';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-    source.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();source.setRangeText('    ',source.selectionStart,source.selectionEnd,'end');sync();}};
+    source.onkeydown=e=>{
+        if(e.isComposing||composing)return;
+        if(e.key==='Escape'&&suggestions.length){e.preventDefault();dismissed=source.selectionStart;suggestions=[];render();return;}
+        if(e.altKey&&['ArrowUp','ArrowDown'].includes(e.key)&&suggestions.length){e.preventDefault();choice=(choice+(e.key==='ArrowDown'?1:-1)+suggestions.length)%suggestions.length;render();return;}
+        if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();if(!acceptCompletion()){source.setRangeText('    ',source.selectionStart,source.selectionEnd,'end');sync();}}
+    };
     main._execute=execute;
 }
 function route(){
@@ -137,7 +203,7 @@ function route(){
     const [id,anchor]=location.hash.slice(1).split('~');const next=id||'overview';
     if(next!==currentRoute||!anchor){
         if(currentRoute==='playground'&&next!=='playground')stopWorker();
-        currentRoute=next;codeBlocks=[];main._execute=null;main.classList.toggle('playground-view',next==='playground');
+        currentRoute=next;codeBlocks=[];main._execute=null;main._resizePlayground=null;main.classList.toggle('playground-view',next==='playground');
         if(next==='overview')overview();
         else if(next==='playground')showPlayground();
         else if(next==='examples')showExamples();
@@ -168,6 +234,7 @@ $('#search-open').onclick=showSearch;$('#search-close').onclick=()=>searchDialog
 searchInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchResults.querySelector('button')?.click();}};
 searchDialog.onclick=e=>{if(e.target===searchDialog)searchDialog.close();};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(searchDialog.open)searchDialog.close();else showSearch();}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&currentRoute==='playground'){e.preventDefault();main._execute?.();}});
+narrow.addEventListener('change',()=>main._resizePlayground?.());
 window.addEventListener('hashchange',route);
 try {const response=await fetch('./content.json');if(!response.ok)throw Error('HTTP '+response.status);data=await response.json();navigation();route();}
 catch(e){main.innerHTML='<div class="loading">リファレンスの読み込みに失敗しました。'+escape(e.message)+'</div>';}

@@ -39,3 +39,27 @@ assert.equal(run(e.source, '1 1\n1 1 1\n', libraries).output, 'No\n');
 assert.equal(run('globalThis.alert("x")', '', libraries).ok, false);
 assert.equal(run('Hell.value(1).notAMethod()', '', libraries).ok, false);
 console.log('Site: 18 chapters, 24 reference programs, 5 runtime errors, 6 contest samples, 2 invalid programs passed.');
+
+const {complete} = await import('../site/completion.mjs');
+const suggest = (source, expected, back=0, cursor=source.length) => {
+    const result = complete(source, cursor, libraries)[0];
+    assert.equal(result?.suffix, expected, source);
+    assert.equal(result?.back, back, source);
+};
+suggest('He', 'll');
+suggest('Hell.st', 'din()');
+suggest('Hell.stdin().ints().let(input => input.ma', 'p()', 1);
+suggest('Hell.range(0,10).pr', 'int()');
+suggest('Hell.value(1).ad', 'd()', 1);
+suggest('Hell.import("math").gc', 'd()', 1);
+suggest('Hell.import("collections").lowerB', 'ound()', 1);
+suggest('Hell.module().recursiveF', 'unction()', 1);
+suggest('Hell.module().function("square", ["Int"], "Int", n => n).run(() => Hell.local().sq', 'uare()', 1);
+suggest('Hell.module().record("Point", [["x", "Int"], ["y", "Int"]]).run(() => Hell.new("Point", 1, 2).y', '()');
+suggest('Hell.module().record("Point", [["x", "Int"]]).method("Point", "size", [], "Int", self => self.x()).run(() => Hell.new("Point", 1).si', 'ze()');
+suggest('Hell.value(1).pr()', 'int', 0, 'Hell.value(1).pr'.length);
+suggest('Hell.values(1, 2).let((alpha, beta) => al', 'pha');
+for (const source of ['// Hell.st', '/* Hell.st', '"Hell.st', 'Hell.stdin().bogus', 'Hell.import("constructor").bogus']) assert.equal(complete(source, source.length, libraries).length, 0, source);
+assert.equal(complete('Hell.stdin().in', 'Hell.stdin().in'.length, libraries).length, 2);
+assert.equal(complete('Hell.stdin', 'Hell.st'.length, libraries).length, 0);
+console.log('Completion: 20 namespace, type, binding, declaration, partial-token and suppression checks passed.');
