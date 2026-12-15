@@ -28,4 +28,4 @@
 #### Verification
 - Linux x86-64: 46 positive, 19 static-error, 23 runtime-error language tests; module and standalone generated-C checks passed.
 - ABC478 C/E: all six samples, 600 randomized oracle checks, and four N=200,000 cases passed; generated C passed ASan/UBSan on samples and a maximum-size E case (LeakSanitizer disabled).
-- Record benchmark results and remaining validation limitations in docs/verification.md. Windows execution and actual judge submission are not yet verified.
+- Record benchmark results and remaining validation limitations in docs/verification.md. Linux and Windows GitHub Actions passed (native ELF64 and PE32+ execution). Cross-compilation and actual judge submission are not yet verified.
