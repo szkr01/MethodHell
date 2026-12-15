@@ -82,3 +82,9 @@
 
 #### Verification
 - Site build, unchanged SVG copy, versioned icon URLs and all interpreter/completion tests passed.
+
+#### Changed
+- Replace the project artwork with the supplied Method.Hell wordmark and matching symbol. Display the full wordmark in README and the symbol at navigation/favicon size. Use SVG viewports to trim surrounding whitespace while preserving the original PNG pixels.
+
+#### Verification
+- Site build, exact embedded PNG validation, both published assets, and all site tests passed.
