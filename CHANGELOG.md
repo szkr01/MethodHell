@@ -76,3 +76,9 @@
 
 #### Verification
 - Site build, JavaScript syntax, all existing interpreter and completion tests, cache-key checks, and completion-menu metadata tests passed.
+
+#### Added
+- Adopt the supplied Method Hell SVG as the project icon in the README, reference site navigation and browser favicon; include the original asset in the versioned Pages build.
+
+#### Verification
+- Site build, unchanged SVG copy, versioned icon URLs and all interpreter/completion tests passed.

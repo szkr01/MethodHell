@@ -1,5 +1,7 @@
 # Method Hell
 
+<img src="site/icon.svg" alt="Method Hell icon" width="144">
+
 A statically typed, expression-oriented programming language built around method chains.
 
 ```javascript
